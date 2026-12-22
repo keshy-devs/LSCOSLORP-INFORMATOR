@@ -20,12 +20,13 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        rp: {
-                            950: '#070a12',
-                            900: '#0d1322',
-                            850: '#131c31',
-                            800: '#1a2642',
-                            border: '#27385c'
+                        lsc: {
+                            bg: '#090c14',
+                            surface: '#101624',
+                            elevated: '#172033',
+                            line: '#25334f',
+                            amber: '#f59e0b',
+                            cyan: '#06b6d4'
                         },
                         dc: {
                             bg: '#313338',
@@ -41,53 +42,46 @@
     </script>
     <style>
         body {
-            background-color: #070a12;
-            color: #f8fafc;
+            background-color: #090c14;
+            color: #f1f5f9;
             background-image:
-                radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.12), transparent 52%),
-                linear-gradient(180deg, #070a12 0%, #0b101d 100%);
+                radial-gradient(ellipse 80% 45% at 50% -10%, rgba(245, 158, 11, 0.14), transparent 65%),
+                radial-gradient(circle at 88% 85%, rgba(6, 182, 212, 0.10), transparent 45%);
             overflow-x: hidden;
         }
-        .rp-box { background-color: #0d1322; border: 1px solid #27385c; transition: border-color 0.2s ease; }
-        .rp-box:hover { border-color: rgba(251, 191, 36, 0.35); }
-        .fade-slide { animation: fadeSlide 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        @keyframes fadeSlide {
+        .slant { font-style: italic; letter-spacing: 0.03em; }
+        .wrap-any { overflow-wrap: anywhere; word-break: break-word; }
+        .surface-card { background: rgba(16, 22, 36, 0.92); border: 1px solid #25334f; transition: border-color 0.2s ease; }
+        .surface-card:hover { border-color: rgba(245, 158, 11, 0.4); }
+        .fade-in { animation: fadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
-        }
-        .slant-title { font-style: italic; letter-spacing: 0.03em; }
-        .wrap-any { overflow-wrap: anywhere; word-break: break-word; }
-
-        @media (prefers-reduced-motion: reduce) {
-            .fade-slide { animation: none; }
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-950">
 
     <!-- NAGŁÓWEK -->
-    <header class="sticky top-0 z-50 bg-rp-950/90 backdrop-blur-md border-b border-rp-border">
+    <header class="sticky top-0 z-40 bg-lsc-bg/90 backdrop-blur-md border-b border-lsc-line">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl border border-amber-400/50 bg-rp-900 overflow-hidden flex items-center justify-center flex-shrink-0">
-                    <img src="logolsc.png" alt="Logo LSC" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
-                    <i class="fa-solid fa-bullhorn text-amber-400 hidden"></i>
-                </div>
+                <img src="logolsc.png" alt="Logo LSC" class="w-10 h-10 rounded-xl object-cover border border-amber-400/50 flex-shrink-0" onerror="this.style.display='none'">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="font-display slant-title font-bold text-lg text-white uppercase truncate">OGŁOSZENIA ZARZĄDU LSC</span>
-                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">WERYFIKACJA</span>
+                        <span class="font-display slant font-bold text-lg text-white uppercase truncate">OGŁOSZENIA ZARZĄDU</span>
+                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">DISCORD + HUB</span>
                     </div>
-                    <p class="text-xs text-slate-400 truncate">Wysyłka na Discord Webhook oraz publikacja na Hubie LSC</p>
+                    <p class="text-xs text-slate-400 truncate">Weryfikacja zarządu i publikacja ogłoszeń</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="index.html" class="px-3.5 py-2 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border text-xs font-bold text-slate-200 transition flex items-center gap-2">
+                <a href="index.html" class="px-3.5 py-2 rounded-xl bg-lsc-elevated hover:bg-lsc-surface border border-lsc-line text-xs font-bold text-slate-200 transition flex items-center gap-2">
                     <i class="fa-solid fa-arrow-left text-amber-400"></i>
-                    <span>Wróć do centrum</span>
+                    <span>Centrum LSC</span>
                 </a>
-                <button type="button" id="btn-logout" onclick="logoutDiscord()" class="hidden px-3 py-2 rounded-xl bg-rp-850 hover:bg-rose-950 border border-rp-border text-xs font-bold text-slate-300 hover:text-rose-300 transition cursor-pointer">
+                <button type="button" id="btn-logout" onclick="logoutDiscord()" class="hidden px-3 py-2 rounded-xl bg-lsc-elevated hover:bg-rose-950 border border-lsc-line text-xs font-bold text-slate-300 hover:text-rose-300 cursor-pointer">
                     Wyloguj
                 </button>
             </div>
@@ -96,76 +90,73 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex-grow w-full">
 
-        <!-- EKRAN WERYFIKACJI ZARZĄDOWEJ -->
-        <section id="auth-gate" class="fade-slide max-w-lg mx-auto my-8">
-            <div class="rp-box rounded-2xl p-6 sm:p-8 text-center space-y-5">
-                <div class="w-20 h-20 mx-auto rounded-2xl border border-amber-400/50 bg-rp-950 overflow-hidden flex items-center justify-center">
-                    <img src="logolsc.png" alt="Logo LSC" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
-                    <i class="fa-solid fa-crown text-amber-400 text-2xl hidden"></i>
+        <!-- WERYFIKACJA ZARZĄDOWA -->
+        <section id="auth-gate" class="fade-in max-w-md mx-auto my-8">
+            <div class="surface-card rounded-2xl p-6 sm:p-7 text-center space-y-5">
+                <img src="logolsc.png" alt="Logo LSC" class="w-20 h-20 mx-auto rounded-2xl object-cover border border-amber-400/50" onerror="this.style.display='none'">
+                <div class="space-y-1">
+                    <h1 class="font-display slant text-2xl font-bold text-white uppercase">Weryfikacja Zarządu</h1>
+                    <p class="text-xs text-slate-400">Zaloguj się przez Discorda, aby wysyłać ogłoszenia.</p>
                 </div>
 
-                <div class="space-y-1.5">
-                    <h1 class="font-display slant-title text-2xl font-bold text-white uppercase">Weryfikacja Zarządu LSC</h1>
-                    <p class="text-xs sm:text-sm text-slate-400">
-                        Zaloguj się przez Discorda, aby uzyskać dostęp do wysyłania ogłoszeń.
-                    </p>
+                <div id="auth-error" class="hidden bg-rose-950/80 border border-rose-500/45 rounded-xl p-3 text-xs text-rose-200 text-left space-y-1"></div>
+                <div id="auth-loading" class="hidden text-xs text-amber-300 py-2">
+                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie rangi zarządu...
                 </div>
 
-                <div id="auth-error" class="hidden bg-rose-950/80 border border-rose-500/45 rounded-xl p-3.5 text-xs text-rose-200 text-left"></div>
-                <div id="auth-loading" class="hidden text-xs text-amber-300 font-medium py-2">
-                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie uprawnień zarządu...
-                </div>
-
-                <button type="button" id="btn-auth" onclick="startDiscordAuth()" class="w-full py-3.5 px-5 rounded-xl bg-dc-blurple hover:bg-indigo-500 active:scale-[0.98] transition text-white font-display slant-title font-bold text-sm uppercase cursor-pointer flex items-center justify-center gap-2.5">
+                <button type="button" id="btn-auth" onclick="startDiscordAuth()" class="w-full py-3.5 px-5 rounded-xl bg-dc-blurple hover:bg-indigo-500 active:scale-[0.98] transition text-white font-display slant font-bold text-sm uppercase cursor-pointer flex items-center justify-center gap-2">
                     <i class="fa-brands fa-discord text-lg"></i>
-                    <span>Zweryfikuj przez Discord</span>
+                    <span>Zaloguj przez Discord</span>
                 </button>
+
+                <div class="pt-2 border-t border-lsc-line/70 text-left">
+                    <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Redirect URI (jeśli wymagany inny)</label>
+                    <input type="text" id="custom-redirect-uri" oninput="saveCustomRedirect()" placeholder="Domyślnie: bieżący URL" class="w-full bg-lsc-bg border border-lsc-line rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-amber-400">
+                </div>
             </div>
         </section>
 
-        <!-- PANEL WYSYŁANIA OGŁOSZEŃ (WIDOCZNY PO WERYFIKACJI) -->
-        <div id="ann-panel" class="hidden fade-slide space-y-6">
+        <!-- PANEL WYSYŁANIA -->
+        <div id="ann-panel" class="hidden fade-in space-y-6">
 
-            <div class="rp-box rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <img id="mgr-avatar" src="logolsc.png" alt="" class="w-10 h-10 rounded-xl object-cover border border-amber-400/40">
                     <div>
                         <div id="mgr-name" class="font-bold text-sm text-white">Zarząd LSC</div>
-                        <div class="text-[11px] text-emerald-300 font-mono">Uprawnienia zarządowe potwierdzone</div>
+                        <div id="mgr-meta" class="text-[11px] font-mono text-emerald-300">Rola zarządu potwierdzona</div>
                     </div>
                 </div>
-                <button type="button" onclick="saveWebhookConfig()" class="px-3.5 py-2 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border text-xs font-bold text-emerald-300 cursor-pointer">
-                    <i class="fa-solid fa-floppy-disk mr-1"></i> Zapisz konfigurację
+                <button type="button" onclick="saveWebhookConfig()" class="px-3.5 py-2 rounded-xl bg-lsc-elevated hover:bg-lsc-surface border border-lsc-line text-xs font-bold text-emerald-300 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Zapisz webhook
                 </button>
             </div>
 
-            <!-- KONFIGURACJA WEBHOOKA -->
-            <section class="rp-box rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <section class="surface-card rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-3">
                 <div class="lg:col-span-6">
                     <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Webhook URL</label>
-                    <input type="url" id="wh-url" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                    <input type="url" id="wh-url" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
                 </div>
                 <div class="lg:col-span-3">
                     <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Nazwa nadawcy</label>
-                    <input type="text" id="wh-username" value="Los Santos Customs • Zarząd" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <input type="text" id="wh-username" value="Los Santos Customs • Zarząd" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
                 </div>
                 <div class="lg:col-span-3">
                     <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Avatar URL</label>
-                    <input type="url" id="wh-avatar" value="https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/logolsc.png" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                    <input type="url" id="wh-avatar" value="https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/logolsc.png" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
                 </div>
             </section>
 
-            <div id="status-banner" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
+            <div id="status-banner" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border fade-in"></div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- EDYTOR -->
-                <div class="lg:col-span-7 rp-box rounded-2xl p-5 sm:p-6 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-3">
+                <div class="lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lsc-line pb-3">
                         <h2 class="font-display font-bold text-base uppercase text-white">Edytor ogłoszenia</h2>
                         <div class="flex gap-1.5 text-[11px]">
-                            <button type="button" onclick="applyPreset('ogolne')" class="px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-sky-300 cursor-pointer">Ogólne</button>
-                            <button type="button" onclick="applyPreset('test')" class="px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-amber-300 cursor-pointer">Test na młodszego</button>
-                            <button type="button" onclick="applyPreset('c8')" class="px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-rose-300 cursor-pointer">Code 8</button>
+                            <button type="button" onclick="applyPreset('ogolne')" class="px-2.5 py-1 rounded-lg bg-lsc-bg border border-lsc-line text-cyan-300 cursor-pointer">Ogólne</button>
+                            <button type="button" onclick="applyPreset('test')" class="px-2.5 py-1 rounded-lg bg-lsc-bg border border-lsc-line text-amber-300 cursor-pointer">Test na młodszego</button>
+                            <button type="button" onclick="applyPreset('c8')" class="px-2.5 py-1 rounded-lg bg-lsc-bg border border-lsc-line text-rose-300 cursor-pointer">Code 8</button>
                         </div>
                     </div>
 
@@ -177,22 +168,22 @@
                                 <button type="button" onclick="addPing('@here ')" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-mono text-[10px] cursor-pointer">@here</button>
                             </div>
                         </div>
-                        <textarea id="msg-content" rows="2" class="w-full bg-rp-950 border border-rp-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+                        <textarea id="msg-content" rows="2" class="w-full bg-lsc-bg border border-lsc-line rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                         <div class="sm:col-span-8">
                             <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Autor</label>
-                            <input type="text" id="emb-author" placeholder="Zarząd LSC" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                            <input type="text" id="emb-author" placeholder="Zarząd LSC" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
                         </div>
                         <div class="sm:col-span-4">
                             <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Kolor embedu</label>
                             <div class="flex items-center gap-2">
-                                <input type="color" id="emb-color" value="#fbbf24" class="w-10 h-9 rounded-lg bg-rp-950 border border-rp-border cursor-pointer">
-                                <button type="button" onclick="setColor('#fbbf24')" class="w-5 h-5 rounded-full bg-amber-400 cursor-pointer"></button>
-                                <button type="button" onclick="setColor('#f43f5e')" class="w-5 h-5 rounded-full bg-rose-500 cursor-pointer"></button>
+                                <input type="color" id="emb-color" value="#f59e0b" class="w-10 h-9 rounded-lg bg-lsc-bg border border-lsc-line cursor-pointer">
+                                <button type="button" onclick="setColor('#f59e0b')" class="w-5 h-5 rounded-full bg-amber-500 cursor-pointer"></button>
+                                <button type="button" onclick="setColor('#06b6d4')" class="w-5 h-5 rounded-full bg-cyan-500 cursor-pointer"></button>
                                 <button type="button" onclick="setColor('#10b981')" class="w-5 h-5 rounded-full bg-emerald-500 cursor-pointer"></button>
-                                <button type="button" onclick="setColor('#38bdf8')" class="w-5 h-5 rounded-full bg-sky-400 cursor-pointer"></button>
+                                <button type="button" onclick="setColor('#f43f5e')" class="w-5 h-5 rounded-full bg-rose-500 cursor-pointer"></button>
                             </div>
                         </div>
                     </div>
@@ -200,15 +191,15 @@
                     <div class="space-y-3">
                         <div>
                             <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Tytuł</label>
-                            <input type="text" id="emb-title" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                            <input type="text" id="emb-title" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
                         </div>
                         <div>
                             <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Treść ogłoszenia</label>
-                            <textarea id="emb-desc" rows="5" class="w-full bg-rp-950 border border-rp-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400 leading-relaxed"></textarea>
+                            <textarea id="emb-desc" rows="5" class="w-full bg-lsc-bg border border-lsc-line rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400 leading-relaxed"></textarea>
                         </div>
                     </div>
 
-                    <div class="space-y-2 pt-2 border-t border-rp-border/70">
+                    <div class="space-y-2 pt-2 border-t border-lsc-line/70">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold uppercase text-amber-300">Pola (Fields)</span>
                             <button type="button" onclick="addField()" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-bold cursor-pointer">
@@ -218,18 +209,18 @@
                         <div id="fields-container" class="space-y-2"></div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-rp-border/70">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-lsc-line/70">
                         <div>
                             <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Miniatura URL</label>
-                            <input type="url" id="emb-thumb" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3 py-2 text-xs text-white font-mono">
+                            <input type="url" id="emb-thumb" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3 py-2 text-xs text-white font-mono">
                         </div>
                         <div>
                             <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Obrazek URL</label>
-                            <input type="url" id="emb-image" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3 py-2 text-xs text-white font-mono">
+                            <input type="url" id="emb-image" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3 py-2 text-xs text-white font-mono">
                         </div>
                         <div>
                             <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Stopka</label>
-                            <input type="text" id="emb-footer" value="Los Santos Customs • Oslo RP" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="text" id="emb-footer" value="Los Santos Customs • Oslo RP" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3 py-2 text-xs text-white">
                         </div>
                         <div class="flex items-end pb-2">
                             <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
@@ -239,7 +230,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-rp-border">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-lsc-line">
                         <button type="button" onclick="publish('discord')" class="py-3 px-4 rounded-xl bg-dc-blurple hover:bg-indigo-500 text-white font-bold text-xs uppercase cursor-pointer">
                             Wyślij na Discord
                         </button>
@@ -252,10 +243,9 @@
                     </div>
                 </div>
 
-                <!-- PODGLĄD + LISTA Z HUBA -->
                 <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-                    <div class="rounded-2xl overflow-hidden border border-rp-border">
-                        <div class="px-4 py-2.5 bg-rp-900 border-b border-rp-border text-xs font-mono text-slate-400">
+                    <div class="rounded-2xl overflow-hidden border border-lsc-line">
+                        <div class="px-4 py-2.5 bg-lsc-elevated border-b border-lsc-line text-xs font-mono text-slate-400">
                             PODGLĄD DISCORD
                         </div>
                         <div class="bg-dc-bg p-4 sm:p-5 flex gap-3.5 text-dc-text">
@@ -279,7 +269,7 @@
                         </div>
                     </div>
 
-                    <div class="rp-box rounded-2xl p-4 space-y-3">
+                    <div class="surface-card rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="font-display font-bold text-xs uppercase text-emerald-300">Ogłoszenia w Supabase</span>
                             <button type="button" onclick="loadHubList()" class="text-xs text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-rotate"></i></button>
@@ -295,7 +285,6 @@
         const DISCORD_CLIENT_ID = '1529307786670768330';
         const DISCORD_GUILD_ID = '1100715662583803916';
         const MANAGER_ROLE_ID = '1143211475637387407';
-        const REDIRECT_URI = window.location.origin + window.location.pathname;
 
         const DEFAULT_WEBHOOK = 'https://discord.com/api/webhooks/1584928694168719541/FbyHdSQZOEY9vopa9N29rVvho21sII5zXI726HUt2FjronzCH1geh0n80f8e12lotgZf';
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
@@ -304,7 +293,25 @@
         let fields = [];
         let previewRaf = null;
 
+        function getRedirectUri() {
+            const custom = (localStorage.getItem('lsc_custom_redirect_uri') || '').trim();
+            return custom || (window.location.origin + window.location.pathname);
+        }
+
+        function saveCustomRedirect() {
+            const val = document.getElementById('custom-redirect-uri').value.trim();
+            if (val) localStorage.setItem('lsc_custom_redirect_uri', val);
+            else localStorage.removeItem('lsc_custom_redirect_uri');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            const savedRedirect = localStorage.getItem('lsc_custom_redirect_uri');
+            if (savedRedirect) document.getElementById('custom-redirect-uri').value = savedRedirect;
+
+            const qp = new URLSearchParams(window.location.search);
+            if (qp.get('title')) document.getElementById('emb-title').value = qp.get('title');
+            if (qp.get('content')) document.getElementById('emb-desc').value = qp.get('content');
+
             const savedWh = localStorage.getItem('lsc_webhook_url');
             document.getElementById('wh-url').value = savedWh || DEFAULT_WEBHOOK;
             if (localStorage.getItem('lsc_webhook_user')) document.getElementById('wh-username').value = localStorage.getItem('lsc_webhook_user');
@@ -316,55 +323,80 @@
                     if (el) el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', schedulePreview, { passive: true });
                 });
 
-            verifyManager();
+            handleAuthCallbackAndSession();
         });
 
         function startDiscordAuth() {
+            const state = Math.random().toString(36).slice(2, 12);
+            sessionStorage.setItem('lsc_oauth_state', state);
             const scopes = encodeURIComponent('identify guilds.members.read');
-            const redir = encodeURIComponent(REDIRECT_URI);
-            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}`;
+            const redir = encodeURIComponent(getRedirectUri());
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}&state=${state}`;
         }
 
         function logoutDiscord() {
-            sessionStorage.removeItem('lsc_mgr_token');
-            window.location.href = REDIRECT_URI;
+            sessionStorage.removeItem('lsc_auth_token');
+            sessionStorage.removeItem('lsc_auth_user');
+            sessionStorage.removeItem('lsc_oauth_state');
+            window.location.href = getRedirectUri();
         }
 
-        async function verifyManager() {
-            const hash = new URLSearchParams(window.location.hash.substring(1));
-            const hashToken = hash.get('access_token');
-            if (hashToken) {
-                sessionStorage.setItem('lsc_mgr_token', hashToken);
-                window.history.replaceState(null, null, window.location.pathname);
+        async function handleAuthCallbackAndSession() {
+            const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+            const queryParams = new URLSearchParams(window.location.search);
+
+            const oauthError = hashParams.get('error') || queryParams.get('error');
+            const oauthErrorDesc = hashParams.get('error_description') || queryParams.get('error_description');
+            if (oauthError) {
+                window.history.replaceState(null, '', window.location.pathname);
+                showAuthError(`${oauthError}: ${oauthErrorDesc || 'Błąd autoryzacji Discord OAuth2.'}`);
+                return;
             }
 
-            const token = sessionStorage.getItem('lsc_mgr_token');
+            const tokenFromHash = hashParams.get('access_token');
+            const returnedState = hashParams.get('state');
+            const expectedState = sessionStorage.getItem('lsc_oauth_state');
+
+            if (tokenFromHash) {
+                if (expectedState && returnedState && returnedState !== expectedState) {
+                    window.history.replaceState(null, '', window.location.pathname);
+                    showAuthError('Nieprawidłowy parametr state podczas logowania.');
+                    return;
+                }
+                sessionStorage.setItem('lsc_auth_token', tokenFromHash);
+                sessionStorage.removeItem('lsc_oauth_state');
+                window.history.replaceState(null, '', window.location.pathname);
+            }
+
+            const token = sessionStorage.getItem('lsc_auth_token');
             if (!token) return;
 
             document.getElementById('btn-auth').classList.add('hidden');
-            document.getElementById('auth-loading').classList.remove('hidden');
             document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('auth-loading').classList.remove('hidden');
 
             try {
-                const uRes = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${token}` } });
-                if (!uRes.ok) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
-                const uData = await uRes.json();
+                const userRes = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${token}` } });
+                if (!userRes.ok) throw new Error('Token Discord wygasł lub jest nieprawidłowy.');
+                const user = await userRes.json();
 
-                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${DISCORD_GUILD_ID}/member`, { headers: { Authorization: `Bearer ${token}` } });
-                if (!mRes.ok) throw new Error('Nie udało się sprawdzić członkostwa na serwerze LSC.');
-                const mData = await mRes.json();
+                const memberRes = await fetch(`https://discord.com/api/users/@me/guilds/${DISCORD_GUILD_ID}/member`, { headers: { Authorization: `Bearer ${token}` } });
+                if (!memberRes.ok) throw new Error('Nie udało się pobrać danych członka serwera LSC.');
+                const member = await memberRes.json();
 
-                const roles = Array.isArray(mData.roles) ? mData.roles : [];
+                const roles = Array.isArray(member.roles) ? member.roles : [];
                 if (!roles.includes(MANAGER_ROLE_ID)) {
                     throw new Error('Brak wymaganej roli Zarząd LSC.');
                 }
 
-                document.getElementById('mgr-name').textContent = mData.nick || uData.global_name || uData.username;
-                if (mData.avatar || uData.avatar) {
-                    document.getElementById('mgr-avatar').src = mData.avatar
-                        ? `https://cdn.discordapp.com/guilds/${DISCORD_GUILD_ID}/users/${uData.id}/avatars/${mData.avatar}.png`
-                        : `https://cdn.discordapp.com/avatars/${uData.id}/${uData.avatar}.png`;
-                }
+                const displayName = member.nick || user.global_name || user.username;
+                const avatarUrl = member.avatar
+                    ? `https://cdn.discordapp.com/guilds/${DISCORD_GUILD_ID}/users/${user.id}/avatars/${member.avatar}.png`
+                    : (user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png` : 'logolsc.png');
+
+                document.getElementById('mgr-name').textContent = displayName;
+                document.getElementById('mgr-meta').textContent = `ID: ${user.id} • Zweryfikowano`;
+                document.getElementById('mgr-avatar').src = avatarUrl;
 
                 document.getElementById('auth-gate').classList.add('hidden');
                 document.getElementById('ann-panel').classList.remove('hidden');
@@ -372,13 +404,17 @@
                 updatePreview();
                 loadHubList();
             } catch (err) {
-                sessionStorage.removeItem('lsc_mgr_token');
+                sessionStorage.removeItem('lsc_auth_token');
                 document.getElementById('auth-loading').classList.add('hidden');
                 document.getElementById('btn-auth').classList.remove('hidden');
-                const errBox = document.getElementById('auth-error');
-                errBox.textContent = err.message;
-                errBox.classList.remove('hidden');
+                showAuthError(err.message);
             }
+        }
+
+        function showAuthError(msg) {
+            const box = document.getElementById('auth-error');
+            box.innerHTML = `<div class="font-bold">Błąd weryfikacji:</div><div>${esc(msg)}</div><div class="text-[11px] text-rose-300/90 pt-1">Redirect URI: <code class="font-mono">${esc(getRedirectUri())}</code></div>`;
+            box.classList.remove('hidden');
         }
 
         function schedulePreview() {
@@ -401,12 +437,12 @@
                 document.getElementById('emb-author').value = 'Zarząd LSC';
                 document.getElementById('emb-title').value = 'Ogłoszenie dla pracowników';
                 document.getElementById('emb-desc').value = 'Treść ogłoszenia od zarządu.';
-                setColor('#fbbf24');
+                setColor('#f59e0b');
             } else if (type === 'test') {
                 document.getElementById('emb-author').value = 'Test na młodszego mechanika';
                 document.getElementById('emb-title').value = 'Przypomnienie o teście';
                 document.getElementById('emb-desc').value = 'Każdy @🔧・Praktykant po wyrobieniu 4h ma obowiązek podejść do testu na młodszego mechanika. Test może wyrobić każdy od rangi @🔧・Majster.';
-                setColor('#38bdf8');
+                setColor('#06b6d4');
             } else if (type === 'c8') {
                 document.getElementById('emb-author').value = 'Code 8';
                 document.getElementById('emb-title').value = 'Zbiórka na służbie';
@@ -421,15 +457,15 @@
 
         function renderFields() {
             document.getElementById('fields-container').innerHTML = fields.map((f, i) => `
-                <div class="bg-rp-950 border border-rp-border rounded-xl p-2.5 space-y-2">
+                <div class="bg-lsc-bg border border-lsc-line rounded-xl p-2.5 space-y-2">
                     <div class="flex gap-2">
-                        <input type="text" placeholder="Nazwa" value="${esc(f.name)}" oninput="fields[${i}].name=this.value;schedulePreview();" class="flex-1 bg-rp-900 border border-rp-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                        <input type="text" placeholder="Nazwa" value="${esc(f.name)}" oninput="fields[${i}].name=this.value;schedulePreview();" class="flex-1 bg-lsc-surface border border-lsc-line rounded-lg px-2.5 py-1.5 text-xs text-white">
                         <label class="flex items-center gap-1 text-[11px] text-slate-300">
                             <input type="checkbox" ${f.inline ? 'checked' : ''} onchange="fields[${i}].inline=this.checked;schedulePreview();" class="accent-amber-400"> Inline
                         </label>
                         <button type="button" onclick="removeField(${i})" class="px-2.5 rounded-lg bg-rose-950 border border-rose-500/35 text-rose-300 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
                     </div>
-                    <textarea rows="2" placeholder="Wartość" oninput="fields[${i}].value=this.value;schedulePreview();" class="w-full bg-rp-900 border border-rp-border rounded-lg px-2.5 py-1.5 text-xs text-white">${esc(f.value)}</textarea>
+                    <textarea rows="2" placeholder="Wartość" oninput="fields[${i}].value=this.value;schedulePreview();" class="w-full bg-lsc-surface border border-lsc-line rounded-lg px-2.5 py-1.5 text-xs text-white">${esc(f.value)}</textarea>
                 </div>
             `).join('');
         }
@@ -439,7 +475,7 @@
             const avatar = document.getElementById('wh-avatar').value.trim();
             const content = document.getElementById('msg-content').value.trim();
             const author = document.getElementById('emb-author').value.trim();
-            const color = document.getElementById('emb-color').value || '#fbbf24';
+            const color = document.getElementById('emb-color').value || '#f59e0b';
             const title = document.getElementById('emb-title').value.trim();
             const desc = document.getElementById('emb-desc').value.trim();
             const thumb = document.getElementById('emb-thumb').value.trim();
@@ -484,6 +520,10 @@
         }
 
         async function publish(mode) {
+            if (!sessionStorage.getItem('lsc_auth_token')) {
+                showBanner('Brak weryfikacji zarządu.', 'err');
+                return;
+            }
             const title = document.getElementById('emb-title').value.trim();
             const desc = document.getElementById('emb-desc').value.trim();
             const content = document.getElementById('msg-content').value.trim();
@@ -497,7 +537,7 @@
                     const whUrl = document.getElementById('wh-url').value.trim();
                     if (!whUrl) throw new Error('Brak Webhook URL.');
 
-                    const embed = { color: parseInt(document.getElementById('emb-color').value.replace('#', ''), 16) || 16498468 };
+                    const embed = { color: parseInt(document.getElementById('emb-color').value.replace('#', ''), 16) || 16096779 };
                     if (document.getElementById('emb-author').value.trim()) embed.author = { name: document.getElementById('emb-author').value.trim() };
                     if (title) embed.title = title;
                     if (desc) embed.description = desc;
@@ -519,7 +559,7 @@
                             embeds: (title || desc || embed.author || validFields.length || embed.image) ? [embed] : []
                         })
                     });
-                    if (!res.ok) throw new Error(`Błąd wysyłki na Discord (${res.status}).`);
+                    if (!res.ok) throw new Error(`Błąd Discord (${res.status}).`);
                 }
 
                 if (mode === 'supabase' || mode === 'both') {
@@ -532,7 +572,7 @@
                             author: document.getElementById('emb-author').value.trim() || 'Zarząd LSC'
                         })
                     });
-                    if (!res.ok) throw new Error(`Błąd zapisu w Supabase (${res.status}).`);
+                    if (!res.ok) throw new Error(`Błąd zapisu do Supabase (${res.status}).`);
                     loadHubList();
                 }
 
@@ -552,7 +592,7 @@
                 const rows = await res.json();
                 if (!rows.length) { box.innerHTML = `<p class="text-slate-400">Brak ogłoszeń.</p>`; return; }
                 box.innerHTML = rows.map(r => `
-                    <div class="bg-rp-950 border border-rp-border rounded-xl p-2.5 flex items-start justify-between gap-2">
+                    <div class="bg-lsc-bg border border-lsc-line rounded-xl p-2.5 flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <div class="font-bold text-slate-100 truncate">${esc(r.title)}</div>
                             <div class="text-[11px] text-slate-400 truncate">${esc(r.content)}</div>
@@ -575,15 +615,15 @@
 
         function showBanner(msg, type) {
             const el = document.getElementById('status-banner');
-            el.className = `rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border fade-slide ${
+            el.className = `rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border fade-in ${
                 type === 'ok' ? 'bg-emerald-950/90 border-emerald-400/40 text-emerald-200' : 'bg-rose-950/90 border-rose-500/45 text-rose-200'
             }`;
             el.textContent = msg;
             el.classList.remove('hidden');
         }
 
-        function esc(str) {
-            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
     </script>
 </body>
