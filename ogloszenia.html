@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>LSC • Generator Ogłoszeń &amp; Discohook | Oslo RP</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Chakra Petch', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        rp: {
+                            950: '#070a12',
+                            900: '#0d1322',
+                            850: '#131c31',
+                            800: '#1a2642',
+                            border: '#27385c'
+                        },
+                        dc: {
+                            bg: '#313338',
+                            card: '#2b2d31',
+                            input: '#1e1f22',
+                            text: '#dbdee1',
+                            muted: '#949ba4',
+                            link: '#00a8fc',
+                            blurple: '#5865F2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070a12;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12), transparent 50%),
+                linear-gradient(180deg, #070a12 0%, #0b101d 100%);
+        }
+        .rp-box { background-color: #0d1322; border: 1px solid #27385c; }
+        .slant-title { font-style: italic; letter-spacing: 0.03em; }
+        .wrap-any { overflow-wrap: anywhere; word-break: break-word; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- NAGŁÓWEK -->
+    <header class="sticky top-0 z-50 bg-rp-950/95 backdrop-blur-sm border-b border-rp-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl border border-amber-400/50 bg-rp-900 overflow-hidden flex items-center justify-center flex-shrink-0">
+                    <img src="logolsc.png" alt="Logo LSC" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+                    <i class="fa-solid fa-bullhorn text-amber-400 hidden"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-display slant-title font-bold text-lg text-white uppercase truncate">GENERATOR OGŁOSZEŃ LSC</span>
+                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/35">DISCOHOOK + HUB</span>
+                    </div>
+                    <p class="text-xs text-slate-400 truncate">Twórz embedy na żywo, wysyłaj na Discorda i publikuj na stronie informacyjnej</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="px-3.5 py-2 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border text-xs font-bold text-slate-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-book text-amber-400"></i>
+                    <span>Hub LSC</span>
+                </a>
+                <a href="zarzad.html" class="px-3.5 py-2 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border text-xs font-bold text-slate-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-crown text-amber-400"></i>
+                    <span>Panel Zarządu</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
+
+        <!-- KONFIGURACJA WEBHOOKA -->
+        <section class="rp-box rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-display font-bold text-sm uppercase text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> Konfiguracja Webhooka i Bota
+                </h2>
+                <button type="button" onclick="saveWebhookConfig()" class="px-3 py-1.5 rounded-lg bg-rp-850 hover:bg-rp-800 border border-rp-border text-[11px] font-bold text-emerald-300 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Zapisz ustawienia w przeglądarce
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-6">
+                    <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Discord Webhook URL</label>
+                    <input type="url" id="wh-url" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="lg:col-span-3">
+                    <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Nazwa bota (Username)</label>
+                    <input type="text" id="wh-username" value="Los Santos Customs • Zarząd" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="lg:col-span-3">
+                    <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Avatar URL</label>
+                    <input type="url" id="wh-avatar" value="https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/logolsc.png" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                </div>
+            </div>
+        </section>
+
+        <!-- POWIADOMIENIE -->
+        <div id="status-banner" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
+
+        <!-- GŁÓWNA SIATKA: EDYTOR + PODGLĄD -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEWA: EDYTOR (DISCOHOOK STYLE) -->
+            <div class="lg:col-span-7 rp-box rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-3">
+                    <h2 class="font-display font-bold text-base uppercase text-white flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-amber-400"></i> Edytor wiadomości &amp; Embedu
+                    </h2>
+                    <div class="flex flex-wrap gap-1.5 text-[11px]">
+                        <button type="button" onclick="applyTemplate('info')" class="px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-sky-300 hover:border-sky-400 cursor-pointer">Szablon: Info</button>
+                        <button type="button" onclick="applyTemplate('c8')" class="px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-rose-300 hover:border-rose-400 cursor-pointer">Szablon: Zbiórka C8</button>
+                        <button type="button" onclick="applyTemplate('awanse')" class="px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-emerald-300 hover:border-emerald-400 cursor-pointer">Szablon: Awanse</button>
+                    </div>
+                </div>
+
+                <!-- Treść poza embedem -->
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="text-xs font-bold uppercase text-slate-300">Wiadomość poza embedem (Content)</label>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="insertPing('@everyone ')" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-mono text-[10px] cursor-pointer">@everyone</button>
+                            <button type="button" onclick="insertPing('@here ')" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-mono text-[10px] cursor-pointer">@here</button>
+                        </div>
+                    </div>
+                    <textarea id="msg-content" rows="2" placeholder="Np. @everyone Nowe ważne ogłoszenie od zarządu!" class="w-full bg-rp-950 border border-rp-border rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+                </div>
+
+                <!-- Embed Autor & Kolor -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-8">
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Autor (nad tytułem)</label>
+                        <input type="text" id="emb-author" placeholder="np. Zarząd Los Santos Customs" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Kolor paska Embedu</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="emb-color" value="#fbbf24" class="w-10 h-9 rounded-lg bg-rp-950 border border-rp-border cursor-pointer">
+                            <div class="flex gap-1">
+                                <button type="button" onclick="setColor('#fbbf24')" class="w-5 h-5 rounded-full bg-amber-400 cursor-pointer" title="Złoty LSC"></button>
+                                <button type="button" onclick="setColor('#f43f5e')" class="w-5 h-5 rounded-full bg-rose-500 cursor-pointer" title="Czerwony"></button>
+                                <button type="button" onclick="setColor('#10b981')" class="w-5 h-5 rounded-full bg-emerald-500 cursor-pointer" title="Zielony"></button>
+                                <button type="button" onclick="setColor('#38bdf8')" class="w-5 h-5 rounded-full bg-sky-400 cursor-pointer" title="Niebieski"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tytuł i Opis -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Tytuł Embedu *</label>
+                        <input type="text" id="emb-title" placeholder="np. 📢 Ważna zmiana w regulaminie!" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Opis Embedu (obsługuje **pogrubienie**, *kursywę*, `kod`) *</label>
+                        <textarea id="emb-desc" rows="5" placeholder="Wpisz treść ogłoszenia..." class="w-full bg-rp-950 border border-rp-border rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <!-- Pola (Fields) -->
+                <div class="space-y-2.5 pt-2 border-t border-rp-border/70">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-amber-300">Pola Embedu (Fields)</span>
+                        <button type="button" onclick="addField()" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-plus mr-1"></i> Dodaj pole
+                        </button>
+                    </div>
+                    <div id="fields-container" class="space-y-2"></div>
+                </div>
+
+                <!-- Grafiki i stopka -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-rp-border/70">
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Miniatura (Thumbnail URL)</label>
+                        <input type="url" id="emb-thumb" placeholder="https://..." class="w-full bg-rp-950 border border-rp-border rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Duży obrazek (Image URL)</label>
+                        <input type="url" id="emb-image" placeholder="https://..." class="w-full bg-rp-950 border border-rp-border rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Stopka (Footer)</label>
+                        <input type="text" id="emb-footer" value="Los Santos Customs • Oslo RP" class="w-full bg-rp-950 border border-rp-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div class="flex items-end pb-2">
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                            <input type="checkbox" id="emb-timestamp" checked class="accent-amber-400 w-4 h-4">
+                            <span>Dołącz datę i godzinę (Timestamp)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PRZYCISKI WYSYŁKI -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-rp-border">
+                    <button type="button" onclick="publish('discord')" class="py-3 px-4 rounded-xl bg-dc-blurple hover:bg-indigo-500 text-white font-bold text-xs uppercase cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-discord"></i> Tylko Discord
+                    </button>
+                    <button type="button" onclick="publish('supabase')" class="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-globe"></i> Tylko Hub LSC
+                    </button>
+                    <button type="button" onclick="publish('both')" class="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs uppercase cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Discord + Hub
+                    </button>
+                </div>
+            </div>
+
+            <!-- PRAWA: PODGLĄD DISCORDA + LISTA Z HUBA -->
+            <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+                <div class="rounded-2xl overflow-hidden border border-rp-border">
+                    <div class="px-4 py-2.5 bg-rp-900 border-b border-rp-border flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span><i class="fa-regular fa-eye text-amber-400 mr-1.5"></i>PODGLĄD DISCORD</span>
+                        <span class="text-emerald-400">LIVE</span>
+                    </div>
+                    <div class="bg-dc-bg p-4 sm:p-5 flex gap-3.5 text-dc-text">
+                        <img id="prev-avatar" src="https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/logolsc.png" class="w-10 h-10 rounded-full object-cover flex-shrink-0 bg-dc-card" onerror="this.style.visibility='hidden'">
+                        <div class="min-w-0 flex-grow space-y-1.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span id="prev-username" class="font-semibold text-white text-sm">Los Santos Customs • Zarząd</span>
+                                <span class="bg-dc-blurple text-white text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">APP</span>
+                                <span class="text-[11px] text-dc-muted">Dziś o 14:40</span>
+                            </div>
+
+                            <div id="prev-content" class="text-sm whitespace-pre-line wrap-any hidden"></div>
+
+                            <div id="prev-embed" class="bg-dc-card rounded border-l-4 border-amber-400 p-3.5 max-w-full space-y-2">
+                                <div class="flex justify-between gap-3">
+                                    <div class="min-w-0 space-y-1.5 flex-grow">
+                                        <div id="prev-author" class="text-xs font-semibold text-white hidden"></div>
+                                        <div id="prev-title" class="text-sm font-bold text-white wrap-any"></div>
+                                        <div id="prev-desc" class="text-[13px] text-dc-text whitespace-pre-line wrap-any leading-relaxed"></div>
+                                        <div id="prev-fields" class="grid grid-cols-3 gap-2 pt-1 hidden"></div>
+                                    </div>
+                                    <img id="prev-thumb" class="w-16 h-16 rounded object-cover flex-shrink-0 hidden" alt="">
+                                </div>
+                                <img id="prev-image" class="w-full max-h-60 object-cover rounded mt-2 hidden" alt="">
+                                <div id="prev-footer" class="text-[11px] text-dc-muted pt-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ostatnie ogłoszenia na Hubie (Supabase) -->
+                <div class="rp-box rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-display font-bold text-xs uppercase text-emerald-300">Ostatnie na Hubie (Supabase)</span>
+                        <button type="button" onclick="loadHubList()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-rotate"></i></button>
+                    </div>
+                    <div id="hub-list" class="space-y-2 text-xs text-slate-300 max-h-64 overflow-y-auto">
+                        <p class="text-slate-500">Ładowanie...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const DEFAULT_WEBHOOK = 'https://discord.com/api/webhooks/1584928694168719541/FbyHdSQZOEY9vopa9N29rVvho21sII5zXI726HUt2FjronzCH1geh0n80f8e12lotgZf';
+        const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
+
+        let fields = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedWh = localStorage.getItem('lsc_webhook_url');
+            document.getElementById('wh-url').value = savedWh || DEFAULT_WEBHOOK;
+
+            const savedUser = localStorage.getItem('lsc_webhook_user');
+            if (savedUser) document.getElementById('wh-username').value = savedUser;
+
+            const savedAva = localStorage.getItem('lsc_webhook_avatar');
+            if (savedAva) document.getElementById('wh-avatar').value = savedAva;
+
+            ['wh-username', 'wh-avatar', 'msg-content', 'emb-author', 'emb-color', 'emb-title', 'emb-desc', 'emb-thumb', 'emb-image', 'emb-footer', 'emb-timestamp']
+                .forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.addEventListener('input', updatePreview);
+                    if (el && el.type === 'checkbox') el.addEventListener('change', updatePreview);
+                });
+
+            updatePreview();
+            loadHubList();
+        });
+
+        function saveWebhookConfig() {
+            localStorage.setItem('lsc_webhook_url', document.getElementById('wh-url').value.trim());
+            localStorage.setItem('lsc_webhook_user', document.getElementById('wh-username').value.trim());
+            localStorage.setItem('lsc_webhook_avatar', document.getElementById('wh-avatar').value.trim());
+            showBanner('Zapisano ustawienia webhooka w przeglądarce.', 'ok');
+        }
+
+        function setColor(hex) {
+            document.getElementById('emb-color').value = hex;
+            updatePreview();
+        }
+
+        function insertPing(txt) {
+            const el = document.getElementById('msg-content');
+            el.value = txt + el.value;
+            updatePreview();
+        }
+
+        function applyTemplate(type) {
+            if (type === 'info') {
+                document.getElementById('msg-content').value = '@everyone';
+                document.getElementById('emb-author').value = 'Zarząd Los Santos Customs';
+                document.getElementById('emb-title').value = '📢 Ważne ogłoszenie';
+                document.getElementById('emb-desc').value = 'Treść informacji dla wszystkich mechaników.\n\n**Obowiązuje od:** dziś';
+                setColor('#fbbf24');
+            } else if (type === 'c8') {
+                document.getElementById('msg-content').value = '@everyone';
+                document.getElementById('emb-author').value = 'CODE 8 • ZBIÓRKA';
+                document.getElementById('emb-title').value = '🚨 Zbiórka wszystkich mechaników na duty!';
+                document.getElementById('emb-desc').value = 'Ustawiamy się w wyznaczonym miejscu.\nZakaz odzywania się bez pozwolenia — możliwe sprawdzenie aktywności i przeszukanie.';
+                setColor('#f43f5e');
+            } else if (type === 'awanse') {
+                document.getElementById('msg-content').value = '@everyone';
+                document.getElementById('emb-author').value = 'Zarząd LSC • Kadry';
+                document.getElementById('emb-title').value = '🎉 Gratulacje — nowe awanse!';
+                document.getElementById('emb-desc').value = 'Poniżej lista osób wyróżnionych w tym tygodniu:';
+                setColor('#10b981');
+                fields = [{ name: 'Awanse', value: '[00] Imię Nazwisko → Mechanik', inline: false }];
+                renderFields();
+            }
+            updatePreview();
+        }
+
+        function addField() {
+            fields.push({ name: '', value: '', inline: true });
+            renderFields();
+            updatePreview();
+        }
+
+        function removeField(idx) {
+            fields.splice(idx, 1);
+            renderFields();
+            updatePreview();
+        }
+
+        function renderFields() {
+            const box = document.getElementById('fields-container');
+            box.innerHTML = fields.map((f, i) => `
+                <div class="bg-rp-950 border border-rp-border rounded-xl p-2.5 space-y-2">
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Nazwa pola" value="${esc(f.name)}" oninput="fields[${i}].name=this.value;updatePreview();" class="flex-1 bg-rp-900 border border-rp-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                        <label class="flex items-center gap-1 text-[11px] text-slate-300 px-1">
+                            <input type="checkbox" ${f.inline ? 'checked' : ''} onchange="fields[${i}].inline=this.checked;updatePreview();" class="accent-amber-400"> Inline
+                        </label>
+                        <button type="button" onclick="removeField(${i})" class="px-2.5 rounded-lg bg-rose-950 border border-rose-500/35 text-rose-300 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <textarea rows="2" placeholder="Wartość pola" oninput="fields[${i}].value=this.value;updatePreview();" class="w-full bg-rp-900 border border-rp-border rounded-lg px-2.5 py-1.5 text-xs text-white">${esc(f.value)}</textarea>
+                </div>
+            `).join('');
+        }
+
+        function updatePreview() {
+            const username = document.getElementById('wh-username').value.trim() || 'LSC Bot';
+            const avatar = document.getElementById('wh-avatar').value.trim();
+            const content = document.getElementById('msg-content').value.trim();
+            const author = document.getElementById('emb-author').value.trim();
+            const color = document.getElementById('emb-color').value || '#fbbf24';
+            const title = document.getElementById('emb-title').value.trim();
+            const desc = document.getElementById('emb-desc').value.trim();
+            const thumb = document.getElementById('emb-thumb').value.trim();
+            const image = document.getElementById('emb-image').value.trim();
+            const footer = document.getElementById('emb-footer').value.trim();
+            const ts = document.getElementById('emb-timestamp').checked;
+
+            document.getElementById('prev-username').textContent = username;
+            if (avatar) {
+                const pa = document.getElementById('prev-avatar');
+                pa.src = avatar;
+                pa.style.visibility = 'visible';
+            }
+
+            const pc = document.getElementById('prev-content');
+            pc.textContent = content;
+            pc.classList.toggle('hidden', !content);
+
+            const embedBox = document.getElementById('prev-embed');
+            embedBox.style.borderLeftColor = color;
+
+            const paEl = document.getElementById('prev-author');
+            paEl.textContent = author;
+            paEl.classList.toggle('hidden', !author);
+
+            document.getElementById('prev-title').textContent = title || '(Tytuł ogłoszenia)';
+            document.getElementById('prev-desc').textContent = desc || '(Treść ogłoszenia...)';
+
+            const pfBox = document.getElementById('prev-fields');
+            const validFields = fields.filter(f => f.name.trim() || f.value.trim());
+            pfBox.classList.toggle('hidden', !validFields.length);
+            pfBox.innerHTML = validFields.map(f => `
+                <div class="${f.inline ? 'col-span-1' : 'col-span-3'} min-w-0">
+                    <div class="text-[12px] font-bold text-white wrap-any">${esc(f.name || '\u200b')}</div>
+                    <div class="text-[12px] text-dc-text whitespace-pre-line wrap-any">${esc(f.value || '\u200b')}</div>
+                </div>
+            `).join('');
+
+            const pt = document.getElementById('prev-thumb');
+            pt.src = thumb;
+            pt.classList.toggle('hidden', !thumb);
+
+            const pi = document.getElementById('prev-image');
+            pi.src = image;
+            pi.classList.toggle('hidden', !image);
+
+            const pfoot = document.getElementById('prev-footer');
+            pfoot.textContent = [footer, ts ? new Date().toLocaleString('pl-PL') : ''].filter(Boolean).join(' • ');
+        }
+
+        async function publish(mode) {
+            const title = document.getElementById('emb-title').value.trim();
+            const desc = document.getElementById('emb-desc').value.trim();
+            const content = document.getElementById('msg-content').value.trim();
+            if (!title && !desc && !content) {
+                showBanner('Wpisz chociaż tytuł, opis lub treść wiadomości.', 'err');
+                return;
+            }
+
+            try {
+                if (mode === 'discord' || mode === 'both') {
+                    const whUrl = document.getElementById('wh-url').value.trim();
+                    if (!whUrl) throw new Error('Brak URL webhooka Discord.');
+
+                    const colorInt = parseInt(document.getElementById('emb-color').value.replace('#', ''), 16) || 16498468;
+                    const embed = { color: colorInt };
+                    const author = document.getElementById('emb-author').value.trim();
+                    const thumb = document.getElementById('emb-thumb').value.trim();
+                    const image = document.getElementById('emb-image').value.trim();
+                    const footer = document.getElementById('emb-footer').value.trim();
+
+                    if (author) embed.author = { name: author };
+                    if (title) embed.title = title;
+                    if (desc) embed.description = desc;
+                    if (thumb) embed.thumbnail = { url: thumb };
+                    if (image) embed.image = { url: image };
+                    if (footer) embed.footer = { text: footer };
+                    if (document.getElementById('emb-timestamp').checked) embed.timestamp = new Date().toISOString();
+
+                    const validFields = fields
+                        .filter(f => f.name.trim() && f.value.trim())
+                        .map(f => ({ name: f.name.trim(), value: f.value.trim(), inline: !!f.inline }));
+                    if (validFields.length) embed.fields = validFields;
+
+                    const payload = {
+                        username: document.getElementById('wh-username').value.trim() || 'LSC • Zarząd',
+                        avatar_url: document.getElementById('wh-avatar').value.trim() || undefined,
+                        content: content || undefined,
+                        embeds: (title || desc || author || validFields.length || image) ? [embed] : []
+                    };
+
+                    const res = await fetch(whUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`Błąd Discord Webhook (${res.status}).`);
+                }
+
+                if (mode === 'supabase' || mode === 'both') {
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': SUPABASE_KEY,
+                            'Prefer': 'return=minimal'
+                        },
+                        body: JSON.stringify({
+                            title: title || 'Komunikat zarządu',
+                            content: desc || content || '',
+                            author: document.getElementById('emb-author').value.trim() || 'Zarząd LSC'
+                        })
+                    });
+                    if (!res.ok) throw new Error(`Błąd Supabase (${res.status}) – upewnij się, że utworzyłeś tabelę lsc_hub_announcements.`);
+                    loadHubList();
+                }
+
+                showBanner(
+                    mode === 'both' ? 'Wysłano na Discorda i opublikowano na Hubie!' :
+                    mode === 'discord' ? 'Wysłano ogłoszenie na kanał Discord!' :
+                    'Opublikowano ogłoszenie na Hubie LSC!',
+                    'ok'
+                );
+            } catch (err) {
+                showBanner(err.message, 'err');
+            }
+        }
+
+        async function loadHubList() {
+            const box = document.getElementById('hub-list');
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements?order=created_at.desc&limit=10`, {
+                    headers: { 'apikey': SUPABASE_KEY }
+                });
+                if (!res.ok) {
+                    box.innerHTML = `<p class="text-amber-300">Brak tabeli <code class="font-mono">lsc_hub_announcements</code> w Supabase.</p>`;
+                    return;
+                }
+                const rows = await res.json();
+                if (!rows.length) {
+                    box.innerHTML = `<p class="text-slate-500">Brak opublikowanych ogłoszeń na hubie.</p>`;
+                    return;
+                }
+                box.innerHTML = rows.map(r => `
+                    <div class="bg-rp-950 border border-rp-border rounded-xl p-2.5 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-100 truncate">${esc(r.title)}</div>
+                            <div class="text-[11px] text-slate-400 truncate">${esc(r.content)}</div>
+                        </div>
+                        <button type="button" onclick="deleteHubItem('${r.id}')" class="text-rose-400 hover:text-rose-300 px-1.5 cursor-pointer" title="Usuń">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            } catch {
+                box.innerHTML = `<p class="text-slate-500">Nie udało się pobrać listy.</p>`;
+            }
+        }
+
+        async function deleteHubItem(id) {
+            if (!confirm('Usunąć to ogłoszenie z Huba?')) return;
+            await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements?id=eq.${id}`, {
+                method: 'DELETE',
+                headers: { 'apikey': SUPABASE_KEY }
+            });
+            loadHubList();
+        }
+
+        function showBanner(msg, type) {
+            const el = document.getElementById('status-banner');
+            el.className = `rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border ${
+                type === 'ok'
+                    ? 'bg-emerald-950/90 border-emerald-400/40 text-emerald-200'
+                    : 'bg-rose-950/90 border-rose-500/45 text-rose-200'
+            }`;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function esc(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+    </script>
+</body>
+</html>
