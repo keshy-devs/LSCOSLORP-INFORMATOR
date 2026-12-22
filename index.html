@@ -9,7 +9,7 @@
     <meta property="og:title" content="LSC • Centrum Frakcji | Oslo RP">
     <meta property="og:description" content="Strefa nauki, test na młodszego mechanika, regulamin, cennik, bazarek i ogłoszenia Los Santos Customs.">
     <meta property="og:image" content="https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/logolsc.png">
-    <meta name="theme-color" content="#090c14">
+    <meta name="theme-color" content="#070a14">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -26,12 +26,10 @@
                     },
                     colors: {
                         lsc: {
-                            bg: '#090c14',
-                            surface: '#101624',
-                            elevated: '#172033',
-                            line: '#25334f',
-                            amber: '#f59e0b',
-                            cyan: '#06b6d4'
+                            bg: '#070a14',
+                            surface: '#0e1424',
+                            elevated: '#162036',
+                            line: '#243454'
                         }
                     }
                 }
@@ -40,52 +38,85 @@
     </script>
     <style>
         body {
-            background-color: #090c14;
+            background-color: #070a14;
             color: #f1f5f9;
             background-image:
-                radial-gradient(ellipse 80% 45% at 50% -10%, rgba(245, 158, 11, 0.14), transparent 65%),
-                radial-gradient(circle at 12% 85%, rgba(6, 182, 212, 0.10), transparent 45%);
+                radial-gradient(ellipse 85% 45% at 50% -12%, rgba(251, 191, 36, 0.16), transparent 65%),
+                radial-gradient(circle at 10% 80%, rgba(34, 211, 238, 0.11), transparent 45%),
+                radial-gradient(circle at 90% 75%, rgba(52, 211, 153, 0.08), transparent 45%);
             overflow-x: hidden;
         }
 
         .slant { font-style: italic; letter-spacing: 0.03em; }
         .wrap-any { overflow-wrap: anywhere; word-break: break-word; }
 
-        /* Płynne przejście kurtyny startowej */
+        /* Płynna kurtyna startowa */
         #entry-wipe {
             position: fixed;
             inset: 0;
             z-index: 90;
-            background: linear-gradient(135deg, #090c14 0%, #101624 100%);
+            background: radial-gradient(circle at center, #131c31 0%, #070a14 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: clip-path 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
-            clip-path: inset(0 0 0 0);
+            transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+            transform: translateY(0);
             pointer-events: none;
         }
         #entry-wipe.open {
-            clip-path: inset(0 0 100% 0);
+            transform: translateY(-100%);
             opacity: 0;
         }
 
-        .surface-card {
-            background: rgba(16, 22, 36, 0.92);
-            border: 1px solid #25334f;
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+        /* Kafelki z połyskiem */
+        .tile-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(165deg, rgba(22, 32, 54, 0.88) 0%, rgba(14, 20, 36, 0.96) 100%);
+            border: 1px solid #243454;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.25s ease;
             will-change: transform;
         }
-        .surface-card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(245, 158, 11, 0.45);
-            box-shadow: 0 14px 28px -18px rgba(245, 158, 11, 0.35);
+        .tile-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+            transform: skewX(-22deg);
+            transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        .tile-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(251, 191, 36, 0.55);
+            box-shadow: 0 18px 34px -20px rgba(251, 191, 36, 0.42);
+        }
+        .tile-card:hover::before {
+            left: 150%;
         }
 
-        /* Modal */
+        /* Wewnętrzne karty czytelności */
+        .read-card {
+            background: rgba(7, 10, 20, 0.78);
+            border: 1px solid rgba(36, 52, 84, 0.9);
+            border-left-width: 3px;
+            border-left-color: #fbbf24;
+            transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+        }
+        .read-card:hover {
+            background: rgba(14, 20, 36, 0.95);
+            border-color: rgba(251, 191, 36, 0.45);
+            border-left-color: #22d3ee;
+        }
+
+        /* Animacja modalu */
         .modal-backdrop {
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.2s ease, visibility 0.2s ease;
+            transition: opacity 0.24s ease, visibility 0.24s ease;
         }
         .modal-backdrop.active {
             opacity: 1;
@@ -93,8 +124,8 @@
         }
         .modal-panel {
             opacity: 0;
-            transform: translateY(14px) scale(0.985);
-            transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(18px) scale(0.975);
+            transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             will-change: transform, opacity;
         }
         .modal-backdrop.active .modal-panel {
@@ -103,12 +134,15 @@
         }
 
         .hit-mark {
-            background: rgba(245, 158, 11, 0.22);
-            border-color: rgba(245, 158, 11, 0.75) !important;
+            background: rgba(251, 191, 36, 0.18) !important;
+            border-color: #fbbf24 !important;
+            box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #entry-wipe, .surface-card, .modal-backdrop, .modal-panel { transition: none !important; }
+            #entry-wipe, .tile-card, .tile-card::before, .read-card, .modal-backdrop, .modal-panel {
+                transition: none !important;
+            }
         }
     </style>
 </head>
@@ -116,14 +150,17 @@
 
     <!-- PRZEJŚCIE WEJŚCIOWE -->
     <div id="entry-wipe" aria-hidden="true">
-        <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-lsc-surface border border-amber-400/40">
-            <img src="logolsc.png" alt="" class="w-10 h-10 rounded-xl object-cover" onerror="this.style.display='none'">
-            <span class="font-display slant text-xl font-bold text-white uppercase">LOS SANTOS CUSTOMS</span>
+        <div class="flex items-center gap-3.5 px-6 py-3.5 rounded-2xl bg-lsc-surface border border-amber-400/50 shadow-2xl">
+            <img src="logolsc.png" alt="" class="w-11 h-11 rounded-xl object-cover" onerror="this.style.display='none'">
+            <div>
+                <div class="font-mono text-[10px] uppercase text-amber-400 font-bold">Oslo RP</div>
+                <div class="font-display slant text-2xl font-bold text-white uppercase">LOS SANTOS CUSTOMS</div>
+            </div>
         </div>
     </div>
 
-    <!-- PASEK GÓRNY + WYSZUKIWARKA Z PODPOWIEDZIAMI -->
-    <header class="sticky top-0 z-40 bg-lsc-bg/90 backdrop-blur-md border-b border-lsc-line">
+    <!-- NAGŁÓWEK -->
+    <header class="sticky top-0 z-40 bg-lsc-bg/85 backdrop-blur-lg border-b border-lsc-line">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <a href="#" class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl border border-amber-400/50 bg-lsc-surface overflow-hidden flex items-center justify-center flex-shrink-0">
@@ -133,29 +170,29 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <span class="font-display slant font-bold text-lg sm:text-xl text-white uppercase truncate">LOS SANTOS CUSTOMS</span>
-                        <span class="hidden sm:inline-flex font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">OSLO RP</span>
+                        <span class="hidden sm:inline-flex font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/35">OSLO RP</span>
                     </div>
-                    <p class="text-xs text-slate-400 truncate">Kokpit wiedzy • Test na młodszego • Cennik • Ogłoszenia</p>
+                    <p class="text-xs text-slate-400 truncate">Strefa wiedzy • Test na młodszego • Cennik • Ogłoszenia</p>
                 </div>
             </a>
 
-            <!-- WYSZUKIWARKA -->
+            <!-- WYSZUKIWARKA Z PODPOWIEDZIAMI -->
             <div class="relative w-full sm:w-80 md:w-96 order-3 sm:order-2">
                 <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="search" id="global-search" autocomplete="off" placeholder="Szukaj (np. tazer, C8, test, nitro, bon)... [/]" class="w-full bg-lsc-surface border border-lsc-line rounded-xl pl-9 pr-14 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
-                    <span class="hidden md:inline-block font-mono text-[10px] text-slate-500 border border-lsc-line rounded px-1.5 py-0.5 absolute right-2.5 top-1/2 -translate-y-1/2">/</span>
+                    <i class="fa-solid fa-magnifying-glass text-amber-400/80 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="search" id="global-search" autocomplete="off" placeholder="Szukaj w regulaminie, cenniku, bazarku... [/]" class="w-full bg-lsc-surface border border-lsc-line rounded-xl pl-9 pr-12 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+                    <span class="hidden md:inline-block font-mono text-[10px] text-slate-400 bg-lsc-bg border border-lsc-line rounded px-1.5 py-0.5 absolute right-2.5 top-1/2 -translate-y-1/2">/</span>
                 </div>
-                <div id="search-results" class="hidden absolute left-0 right-0 mt-1.5 bg-lsc-surface border border-amber-400/40 rounded-2xl shadow-2xl max-h-80 overflow-y-auto z-50 p-1.5 space-y-1"></div>
+                <div id="search-results" class="hidden absolute left-0 right-0 mt-2 bg-lsc-surface border border-amber-400/45 rounded-2xl shadow-2xl max-h-80 overflow-y-auto z-50 p-1.5 space-y-1"></div>
             </div>
 
-            <!-- GŁÓWNE PRZYCISKI NAWIGACJI -->
+            <!-- GŁÓWNE PRZYCISKI -->
             <div class="flex items-center gap-2 order-2 sm:order-3">
-                <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] transition text-xs font-bold text-slate-950 flex items-center gap-2">
+                <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] transition text-xs font-bold text-slate-950 flex items-center gap-2 shadow-lg shadow-amber-400/15">
                     <i class="fa-solid fa-calculator"></i>
                     <span>Obliczanie faktur</span>
                 </a>
-                <a href="ogloszenia.html" class="px-3.5 py-2 rounded-xl bg-lsc-elevated hover:bg-lsc-surface border border-cyan-400/40 active:scale-[0.98] transition text-xs font-bold text-cyan-200 flex items-center gap-2">
+                <a href="ogloszenia.html" class="px-3.5 py-2 rounded-xl bg-lsc-elevated hover:bg-lsc-surface border border-cyan-400/45 active:scale-[0.98] transition text-xs font-bold text-cyan-200 flex items-center gap-2">
                     <i class="fa-solid fa-bullhorn text-cyan-300"></i>
                     <span>Ogłoszenia</span>
                 </a>
@@ -163,17 +200,22 @@
         </div>
     </header>
 
-    <!-- GŁÓWNY KOKPIT (MODUŁY OTWIERANE W MODALACH — BEZ DŁUGIEGO PRZEWIJANIA) -->
+    <!-- GŁÓWNY KOKPIT -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex-grow w-full space-y-6">
 
-        <!-- BELKA POWITALNA Z LOGO -->
-        <section class="surface-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <!-- BANER POWITALNY -->
+        <section class="tile-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div class="flex items-center gap-4 min-w-0">
-                <img src="logolsc.png" alt="Logo LSC" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-amber-400/40 flex-shrink-0" onerror="this.style.display='none'">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-amber-400/50 bg-lsc-bg overflow-hidden flex-shrink-0">
+                    <img src="logolsc.png" alt="Logo LSC" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                </div>
                 <div class="min-w-0 space-y-1">
-                    <div class="font-mono text-[11px] font-bold uppercase text-amber-400">Centrum Frakcji • Wybierz moduł</div>
-                    <h1 class="font-display slant text-2xl sm:text-3xl font-bold text-white uppercase truncate">Los Santos Customs</h1>
-                    <p class="text-xs sm:text-sm text-slate-400">Każdy dział otwiera się w osobnym oknie, żeby szybko znaleźć potrzebną zasadę lub cenę.</p>
+                    <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span>FRAKCJA MECHANICZNA LSC</span>
+                    </div>
+                    <h1 class="font-display slant text-2xl sm:text-3xl font-bold text-white uppercase truncate">Centrum Informacyjne LSC</h1>
+                    <p class="text-xs sm:text-sm text-slate-400">Wybierz kafelek, aby otworzyć czytelny panel z zasadami, testem na młodszego, cennikiem lub ogłoszeniami.</p>
                 </div>
             </div>
 
@@ -182,87 +224,109 @@
                     <i class="fa-solid fa-clipboard-check"></i>
                     <span>Test na młodszego</span>
                 </button>
-                <button type="button" onclick="openModal('announcements')" class="px-4 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-xs font-bold text-cyan-300 cursor-pointer transition flex items-center gap-2">
+                <button type="button" onclick="openModal('announcements')" class="px-4 py-2.5 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/45 text-xs font-bold text-cyan-300 cursor-pointer transition flex items-center gap-2">
                     <i class="fa-solid fa-bell"></i>
                     <span>Ogłoszenia (<span id="ann-count">0</span>)</span>
                 </button>
             </div>
         </section>
 
-        <!-- SIATKA MODUŁÓW (KAFELKI OTWIERAJĄCE MODALE LUB ZEWNĘTRZNE NARZĘDZIA) -->
+        <!-- KAFELKI MODUŁÓW -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
-            <button type="button" onclick="openModal('rules')" class="surface-card rounded-2xl p-5 text-left cursor-pointer space-y-2.5 group">
+            <button type="button" onclick="openModal('rules')" class="tile-card rounded-2xl p-5 text-left cursor-pointer space-y-3 group">
                 <div class="flex items-center justify-between">
-                    <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">STREFA NAUKI</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-amber-300 transition"></i>
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/35">STREFA NAUKI</span>
+                    <span class="w-8 h-8 rounded-lg bg-lsc-bg border border-lsc-line flex items-center justify-center text-amber-300 group-hover:border-amber-400 transition">
+                        <i class="fa-solid fa-gavel text-xs"></i>
+                    </span>
                 </div>
-                <h2 class="font-display slant text-xl font-bold text-white uppercase">Regulamin LSC (1–35)</h2>
-                <p class="text-xs text-slate-400 leading-relaxed">Pełna lista 35 punktów regulaminu z wyszukiwaniem numerem lub słowem.</p>
+                <div class="space-y-1">
+                    <h2 class="font-display slant text-xl font-bold text-white uppercase group-hover:text-amber-300 transition">Regulamin LSC (1–35)</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">Pełny regulamin frakcji podzielony na przejrzyste karty z numeracją i wyróżnionymi tematami.</p>
+                </div>
             </button>
 
-            <button type="button" onclick="openModal('exam')" class="surface-card rounded-2xl p-5 text-left cursor-pointer space-y-2.5 group border-amber-400/35">
+            <button type="button" onclick="openModal('exam')" class="tile-card rounded-2xl p-5 text-left cursor-pointer space-y-3 group border-amber-400/40">
                 <div class="flex items-center justify-between">
-                    <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/45">EGZAMIN • 4H</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-amber-300 transition"></i>
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/45">PO 4H • PRAKTYKANT</span>
+                    <span class="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-user-check text-xs"></i>
+                    </span>
                 </div>
-                <h2 class="font-display slant text-xl font-bold text-white uppercase">Jak podejść do testu na młodszego</h2>
-                <p class="text-xs text-slate-400 leading-relaxed">Obowiązek po 4h, kto robi test, pytania + faktura, limit błędów i 3 podejścia.</p>
+                <div class="space-y-1">
+                    <h2 class="font-display slant text-xl font-bold text-white uppercase group-hover:text-amber-300 transition">Jak podejść do testu na młodszego</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">Obowiązek po 4h, egzamin od rangi Majster, 5+5 pytań i faktura, błędy i 3 podejścia co 24h.</p>
+                </div>
             </button>
 
-            <button type="button" onclick="openModal('statuses')" class="surface-card rounded-2xl p-5 text-left cursor-pointer space-y-2.5 group">
+            <button type="button" onclick="openModal('statuses')" class="tile-card rounded-2xl p-5 text-left cursor-pointer space-y-3 group">
                 <div class="flex items-center justify-between">
-                    <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">SŁUŻBA &amp; RADIO</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-cyan-300 transition"></i>
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/35">SŁUŻBA I C8</span>
+                    <span class="w-8 h-8 rounded-lg bg-lsc-bg border border-lsc-line flex items-center justify-center text-cyan-300 group-hover:border-cyan-400 transition">
+                        <i class="fa-solid fa-radio text-xs"></i>
+                    </span>
                 </div>
-                <h2 class="font-display slant text-xl font-bold text-white uppercase">Statusy i zasady Code 8</h2>
-                <p class="text-xs text-slate-400 leading-relaxed">Statusy 1–7, Code 8 oraz zasady zbiórki i sprawdzania na duty.</p>
+                <div class="space-y-1">
+                    <h2 class="font-display slant text-xl font-bold text-white uppercase group-hover:text-cyan-300 transition">Statusy i zasady Code 8</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">Kody statusów 1–7 oraz pełne zasady zbiórki i zachowania podczas Code 8.</p>
+                </div>
             </button>
 
-            <button type="button" onclick="openModal('procedures')" class="surface-card rounded-2xl p-5 text-left cursor-pointer space-y-2.5 group">
+            <button type="button" onclick="openModal('procedures')" class="tile-card rounded-2xl p-5 text-left cursor-pointer space-y-3 group">
                 <div class="flex items-center justify-between">
-                    <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">PROCEDURY</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-emerald-300 transition"></i>
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-400/15 text-emerald-300 border border-emerald-400/35">ZASADY PRACY</span>
+                    <span class="w-8 h-8 rounded-lg bg-lsc-bg border border-lsc-line flex items-center justify-center text-emerald-300 group-hover:border-emerald-400 transition">
+                        <i class="fa-solid fa-list-check text-xs"></i>
+                    </span>
                 </div>
-                <h2 class="font-display slant text-xl font-bold text-white uppercase">Raporty, FullTune, zniżki i bony</h2>
-                <p class="text-xs text-slate-400 leading-relaxed">Raport + suma all, skład FullTune, łączenie zniżek/bonów, /urlop i tazer.</p>
+                <div class="space-y-1">
+                    <h2 class="font-display slant text-xl font-bold text-white uppercase group-hover:text-emerald-300 transition">Raporty, FullTune, zniżki i bony</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">Raport + suma all, skład FullTune, łączenie zniżek i bonów, /urlop oraz tazer.</p>
+                </div>
             </button>
 
-            <button type="button" onclick="openModal('pricing')" class="surface-card rounded-2xl p-5 text-left cursor-pointer space-y-2.5 group">
+            <button type="button" onclick="openModal('pricing')" class="tile-card rounded-2xl p-5 text-left cursor-pointer space-y-3 group">
                 <div class="flex items-center justify-between">
-                    <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">CENNIK &amp; PLUSY</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-amber-300 transition"></i>
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/35">CENNIK &amp; PLUSY</span>
+                    <span class="w-8 h-8 rounded-lg bg-lsc-bg border border-lsc-line flex items-center justify-center text-amber-300 group-hover:border-amber-400 transition">
+                        <i class="fa-solid fa-tags text-xs"></i>
+                    </span>
                 </div>
-                <h2 class="font-display slant text-xl font-bold text-white uppercase">Cennik i Bazarek Plusów</h2>
-                <p class="text-xs text-slate-400 leading-relaxed">FullTune, silniki, nitro, pancerz, serwis, wizualki, zniżki i bazarek plusów.</p>
+                <div class="space-y-1">
+                    <h2 class="font-display slant text-xl font-bold text-white uppercase group-hover:text-amber-300 transition">Cennik i Bazarek Plusów</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">FullTune, silniki, nitro, pancerz, usługi, wizualki, wyjątki od zniżek i bazarek plusów.</p>
+                </div>
             </button>
 
-            <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="surface-card rounded-2xl p-5 text-left space-y-2.5 group border-cyan-400/30">
+            <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="tile-card rounded-2xl p-5 text-left space-y-3 group border-cyan-400/35">
                 <div class="flex items-center justify-between">
-                    <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">NARZĘDZIE</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-cyan-300 transition"></i>
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/35">KALKULATOR</span>
+                    <span class="w-8 h-8 rounded-lg bg-cyan-400/15 border border-cyan-400/35 flex items-center justify-center text-cyan-300 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </span>
                 </div>
-                <h2 class="font-display slant text-xl font-bold text-white uppercase">Obliczanie faktur</h2>
-                <p class="text-xs text-slate-400 leading-relaxed">Przejdź do kalkulatora faktur i rozliczeń Los Santos Customs.</p>
+                <div class="space-y-1">
+                    <h2 class="font-display slant text-xl font-bold text-white uppercase group-hover:text-cyan-300 transition">Obliczanie faktur</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">Otwórz kalkulator faktur i rozliczeń Los Santos Customs.</p>
+                </div>
             </a>
 
         </section>
 
-        <!-- PODGLĄD NAJNOWSZEGO OGŁOSZENIA Z SUPABASE (WSPÓŁPRACA Z OGLOSZENIA.HTML) -->
-        <section id="latest-announcement-bar" class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- NAJNOWSZE OGŁOSZENIE Z SUPABASE -->
+        <section class="tile-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-cyan-400/30">
             <div class="min-w-0 space-y-1">
-                <div class="flex items-center gap-2 text-[11px] font-mono uppercase text-cyan-300">
+                <div class="flex items-center gap-2 text-[11px] font-mono uppercase text-cyan-300 font-bold">
                     <i class="fa-solid fa-bullhorn"></i>
-                    <span>Najnowsze ogłoszenie • <span id="latest-ann-date" class="text-slate-400">brak</span></span>
+                    <span>Ogłoszenie zarządu • <span id="latest-ann-date" class="text-slate-400 font-normal">brak</span></span>
                 </div>
-                <div id="latest-ann-title" class="font-bold text-sm text-white truncate">Ładowanie ogłoszeń z bazy...</div>
+                <div id="latest-ann-title" class="font-bold text-sm sm:text-base text-white truncate">Ładowanie ogłoszeń...</div>
                 <p id="latest-ann-body" class="text-xs text-slate-400 line-clamp-2 wrap-any"></p>
             </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
-                <button type="button" onclick="openModal('announcements')" class="px-3.5 py-2 rounded-xl bg-lsc-elevated hover:bg-lsc-surface border border-lsc-line text-xs font-bold text-slate-200 cursor-pointer">
-                    Wszystkie ogłoszenia
-                </button>
-            </div>
+            <button type="button" onclick="openModal('announcements')" class="px-4 py-2.5 rounded-xl bg-lsc-elevated hover:bg-lsc-surface border border-cyan-400/40 text-xs font-bold text-cyan-200 cursor-pointer flex-shrink-0 transition">
+                Czytaj ogłoszenia
+            </button>
         </section>
     </main>
 
@@ -270,16 +334,19 @@
     <footer class="border-t border-lsc-line bg-lsc-bg py-4">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <span class="font-display font-bold text-slate-300 uppercase">LOS SANTOS CUSTOMS • OSLO RP</span>
-            <span>Skok do wyszukiwarki: klawisz <code class="text-amber-400">/</code></span>
+            <span>Szybkie szukanie: <code class="text-amber-400">/</code> • Zamknięcie okna: <code class="text-amber-400">ESC</code></span>
         </div>
     </footer>
 
-    <!-- UNIWERSALNY MODAL -->
-    <div id="lsc-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center" onclick="handleBackdropClick(event)">
-        <div class="modal-panel bg-lsc-surface border border-lsc-line rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-4 bg-lsc-elevated border-b border-lsc-line flex items-center justify-between gap-3">
-                <h3 id="modal-title" class="font-display slant text-lg sm:text-xl font-bold text-white uppercase truncate"></h3>
-                <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-lsc-bg hover:bg-lsc-surface border border-lsc-line text-slate-300 hover:text-white flex items-center justify-center cursor-pointer flex-shrink-0">
+    <!-- CZYTELNY MODAL -->
+    <div id="lsc-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center" onclick="handleBackdropClick(event)">
+        <div class="modal-panel bg-lsc-surface border border-amber-400/35 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-lsc-elevated to-lsc-surface border-b border-lsc-line flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-2.5 h-7 rounded-full bg-amber-400 flex-shrink-0"></span>
+                    <h3 id="modal-title" class="font-display slant text-lg sm:text-xl font-bold text-white uppercase truncate"></h3>
+                </div>
+                <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-lsc-bg hover:bg-rose-950/70 border border-lsc-line hover:border-rose-400/50 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer flex-shrink-0 transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -373,11 +440,27 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             requestAnimationFrame(() => {
-                setTimeout(() => document.getElementById('entry-wipe')?.classList.add('open'), 100);
+                setTimeout(() => document.getElementById('entry-wipe')?.classList.add('open'), 120);
             });
             initSearch();
             fetchAnnouncements();
         });
+
+        function formatRuleCard(ruleText, index) {
+            const dotIdx = ruleText.indexOf('.');
+            const head = dotIdx > 0 ? ruleText.slice(0, dotIdx) : `Punkt ${index + 1}`;
+            const rest = dotIdx > 0 ? ruleText.slice(dotIdx + 1).trim() : ruleText;
+            const hit = highlightedIdx === index ? 'hit-mark' : '';
+            return `
+                <div class="read-card rounded-xl p-4 space-y-1.5 wrap-any ${hit}">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">#${index + 1}</span>
+                        <span class="font-bold text-white">${esc(head)}</span>
+                    </div>
+                    <p class="text-slate-300 text-xs sm:text-[13px]">${esc(rest)}</p>
+                </div>
+            `;
+        }
 
         function initSearch() {
             const input = document.getElementById('global-search');
@@ -395,41 +478,36 @@
 
             input.addEventListener('input', () => {
                 const q = input.value.trim().toLowerCase();
-                if (!q) {
-                    box.classList.add('hidden');
-                    return;
-                }
+                if (!q) { box.classList.add('hidden'); return; }
                 const matches = [];
 
                 RULES.forEach((txt, i) => {
                     if (txt.toLowerCase().includes(q) || String(i + 1) === q) {
-                        matches.push({ label: `Regulamin #${i + 1}`, sub: txt, modal: 'rules', highlight: i });
+                        matches.push({ badge: `Regulamin #${i + 1}`, sub: txt, modal: 'rules', highlight: i });
                     }
                 });
                 STATUSES.forEach(([code, desc]) => {
                     if (`${code} ${desc}`.toLowerCase().includes(q)) {
-                        matches.push({ label: code, sub: desc, modal: 'statuses', highlight: null });
+                        matches.push({ badge: code, sub: desc, modal: 'statuses', highlight: null });
                     }
                 });
                 BAZAREK.forEach(([item, price]) => {
                     if (`${item} ${price}`.toLowerCase().includes(q)) {
-                        matches.push({ label: item, sub: price, modal: 'pricing', highlight: null });
+                        matches.push({ badge: price, sub: item, modal: 'pricing', highlight: null });
                     }
                 });
                 if ('test młodszy praktykant 4h majster niezdane lota'.split(' ').some(w => q.includes(w))) {
-                    matches.push({ label: 'Test na młodszego mechanika', sub: 'Obowiązek po 4h, zasady i 3 podejścia', modal: 'exam', highlight: null });
+                    matches.push({ badge: 'Test na młodszego', sub: 'Zasady podejścia, 4h, pytania + faktura, 3 podejścia', modal: 'exam', highlight: null });
                 }
 
-                if (!matches.length) {
-                    box.innerHTML = `<div class="p-3 text-xs text-slate-400">Brak wyników dla „${esc(q)}”.</div>`;
-                } else {
-                    box.innerHTML = matches.slice(0, 10).map(m => `
+                box.innerHTML = matches.length
+                    ? matches.slice(0, 10).map(m => `
                         <button type="button" class="w-full text-left p-2.5 rounded-xl hover:bg-lsc-elevated transition cursor-pointer flex flex-col gap-0.5" onclick="jumpToResult('${m.modal}', ${m.highlight})">
-                            <span class="font-mono text-[11px] font-bold text-amber-300">${esc(m.label)}</span>
-                            <span class="text-xs text-slate-300 line-clamp-1">${esc(m.sub)}</span>
+                            <span class="font-mono text-[11px] font-bold text-amber-300">${esc(m.badge)}</span>
+                            <span class="text-xs text-slate-200 line-clamp-1">${esc(m.sub)}</span>
                         </button>
-                    `).join('');
-                }
+                    `).join('')
+                    : `<div class="p-3 text-xs text-slate-400">Brak wyników dla „${esc(q)}”.</div>`;
                 box.classList.remove('hidden');
             });
 
@@ -451,33 +529,39 @@
 
             if (type === 'rules') {
                 titleEl.textContent = 'Regulamin Los Santos Customs (1–35)';
-                bodyEl.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${
-                    RULES.map((r, i) => `
-                        <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line wrap-any ${highlightedIdx === i ? 'hit-mark' : ''}">
-                            <span class="font-mono font-bold text-amber-300 mr-1.5">${i + 1}.</span>${esc(r)}
-                        </div>
-                    `).join('')
-                }</div>`;
+                bodyEl.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${RULES.map((r, i) => formatRuleCard(r, i)).join('')}</div>`;
             } else if (type === 'exam') {
                 titleEl.textContent = 'Jak podejść do testu na młodszego mechanika';
                 bodyEl.innerHTML = `
-                    <div class="p-4 rounded-xl bg-amber-400/10 border border-amber-400/35 space-y-2">
-                        <div class="font-mono text-xs font-bold uppercase text-amber-300">Przypominam</div>
-                        <p>Każdy <code class="text-amber-300">@🔧・Praktykant</code> po wyrobieniu 4h ma obowiązek podejść do testu na młodszego mechanika w innym przypadku nie otrzyma awansu!!</p>
-                        <p>Taki test może wam wyrobić każdy od rangi <code class="text-emerald-300">@🔧・Majster</code>.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="read-card rounded-xl p-4 space-y-2 border-l-amber-400">
+                            <div class="font-mono text-xs font-bold uppercase text-amber-300">Przypominam</div>
+                            <p>Każdy <code class="px-1.5 py-0.5 rounded bg-lsc-elevated text-amber-300">@🔧・Praktykant</code> po wyrobieniu <strong>4h</strong> ma obowiązek podejść do testu na młodszego mechanika w innym przypadku nie otrzyma awansu!!</p>
+                            <p>Taki test może wam wyrobić każdy od rangi <code class="px-1.5 py-0.5 rounded bg-lsc-elevated text-emerald-300">@🔧・Majster</code>.</p>
+                        </div>
+                        <div class="read-card rounded-xl p-4 space-y-2 border-l-cyan-400">
+                            <div class="font-mono text-xs font-bold uppercase text-cyan-300">Test na młodszego mechanika</div>
+                            <ul class="space-y-1.5 text-slate-200">
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-cyan-400"></span><span>5 pytań z regulaminu</span></li>
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-cyan-400"></span><span>5 pytań z wiedzy o mechaniku na serwerze</span></li>
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span>faktura do podliczenia</span></li>
+                            </ul>
+                        </div>
                     </div>
-                    <div class="p-4 rounded-xl bg-lsc-bg border border-lsc-line space-y-1.5">
-                        <div class="font-bold text-cyan-300 uppercase text-xs font-mono">Test na młodszego mechanika</div>
-                        <ul class="list-disc list-inside space-y-1">
-                            <li>5 pytań z regulaminu</li>
-                            <li>5 pytań z wiedzy o mechaniku na serwerze</li>
-                            <li>faktura do podliczenia</li>
-                        </ul>
-                    </div>
-                    <div class="space-y-2">
-                        <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line">1. Na egzaminie można popełnić maksymalnie 3 błędy. Po trzecim błędzie egzamin zostaje oblany i nadawana jest odpowiednia ranga <code class="text-rose-300">@❌・NIEZDANE (1/3)</code> / <code class="text-rose-300">@❌・NIEZDANE (2/3)</code> / <code class="text-rose-300">@❌・NIEZDANE (3/3)</code>.</div>
-                        <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line">2. Do testu można podejść maksymalnie 3 razy, po upływie 24 godzin od momentu niezdania poprzedniego.</div>
-                        <div class="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200">3. W przypadku trzykrotnego niezdania testu otrzymujesz LOTE za brak predyspozycji do bycia mechanikiem.</div>
+
+                    <div class="space-y-2.5">
+                        <div class="read-card rounded-xl p-4 flex gap-3 items-start">
+                            <span class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/35 flex-shrink-0">1</span>
+                            <div>Na egzaminie można popełnić maksymalnie 3 błędy. Po trzecim błędzie egzamin zostaje oblany i nadawana jest odpowiednia ranga <code class="text-rose-300">@❌・NIEZDANE (1/3)</code> / <code class="text-rose-300">@❌・NIEZDANE (2/3)</code> / <code class="text-rose-300">@❌・NIEZDANE (3/3)</code>.</div>
+                        </div>
+                        <div class="read-card rounded-xl p-4 flex gap-3 items-start">
+                            <span class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/35 flex-shrink-0">2</span>
+                            <div>Do testu można podejść maksymalnie 3 razy, po upływie 24 godzin od momentu niezdania poprzedniego.</div>
+                        </div>
+                        <div class="rounded-xl p-4 flex gap-3 items-start bg-rose-950/65 border border-rose-500/45 text-rose-100">
+                            <span class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-400/40 flex-shrink-0">3</span>
+                            <div>W przypadku trzykrotnego niezdania testu otrzymujesz LOTE za brak predyspozycji do bycia mechanikiem.</div>
+                        </div>
                     </div>
                 `;
             } else if (type === 'statuses') {
@@ -485,112 +569,142 @@
                 bodyEl.innerHTML = `
                     <div class="space-y-2">
                         <div class="font-mono text-xs font-bold uppercase text-cyan-300">Statusy</div>
-                        ${STATUSES.map(([c, d]) => `<div class="p-3 rounded-xl bg-lsc-bg border border-lsc-line flex flex-col sm:flex-row sm:gap-3"><span class="font-mono font-bold text-emerald-300 flex-shrink-0">${esc(c)}</span><span>${esc(d)}</span></div>`).join('')}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${STATUSES.map(([c, d]) => `
+                                <div class="read-card rounded-xl p-3.5 space-y-1">
+                                    <div class="font-mono font-bold text-emerald-300">${esc(c)}</div>
+                                    <div class="text-slate-200 text-xs sm:text-[13px]">${esc(d)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
                     <div class="space-y-2 pt-2">
                         <div class="font-mono text-xs font-bold uppercase text-amber-300">Zasady na C8</div>
-                        <ol class="list-decimal list-inside space-y-1.5">${C8_RULES.map(x => `<li class="p-3 rounded-xl bg-lsc-bg border border-lsc-line">${esc(x)}</li>`).join('')}</ol>
+                        <ol class="space-y-2">${C8_RULES.map((x, idx) => `
+                            <li class="read-card rounded-xl p-3.5 flex gap-3 items-start">
+                                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30 flex-shrink-0">${idx + 1}</span>
+                                <span>${esc(x)}</span>
+                            </li>
+                        `).join('')}</ol>
                     </div>
                 `;
             } else if (type === 'procedures') {
                 titleEl.textContent = 'Raporty, skład FullTune, zniżki i bony';
                 bodyEl.innerHTML = `
-                    <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line">Raport jest wizytówką Waszej pracy i stanowi podstawę do rozliczeń. Po każdej zakończonej służbie obowiązkiem każdego z Was jest uzupełnienie raportu. <strong>Brak raportu = brak wypłaty/lota.</strong></div>
-                    <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line">Dodatkowo, „suma all” to suma wszystkich przepracowanych godzin z całego tygodnia. Jej wpisanie jest obowiązkowe. <strong>Brak sumy all = brak wypłaty.</strong> Z początkiem nowego tygodnia suma all się resetuje, więc należy ją aktualizować na bieżąco.</div>
-                    <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line space-y-1">
-                        <div class="font-bold text-amber-300">🛠️ CO WCHODZI W SKŁAD FULLTUNE (LscAPL.)</div>
-                        <ul class="list-disc list-inside text-slate-300 space-y-1">
-                            <li>SILNIK, HAMULCE, SKRZYNIA BIEGÓW, TURBO</li>
-                            <li>WSZYSTKO Z KATEGORII MODYFIKACJE WIZUALNE</li>
-                            <li>ZAWIESZENIE – ZAWSZE PYTAMY KLIENTA CZY NA PENO CHCE ZMIENIĆ ZAWIESZENIE, PONIEWAŻ MOŻE ONO ZMIENIĆ OSIĄGI AUTA</li>
-                        </ul>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="read-card rounded-xl p-4 space-y-2.5">
+                            <div class="font-mono text-xs font-bold uppercase text-amber-300">Raporty, urlop i tazer</div>
+                            <p>Raport jest wizytówką Waszej pracy i stanowi podstawę do rozliczeń. Po każdej zakończonej służbie obowiązkiem każdego z Was jest uzupełnienie raportu. <strong class="text-rose-300">Brak raportu = brak wypłaty/lota.</strong></p>
+                            <p>Dodatkowo, „suma all” to suma wszystkich przepracowanych godzin z całego tygodnia. Jej wpisanie jest obowiązkowe. <strong class="text-rose-300">Brak sumy all = brak wypłaty.</strong> Z początkiem nowego tygodnia suma all się resetuje, więc należy ją aktualizować na bieżąco.</p>
+                            <p>Użyj komendy <code class="text-amber-300">/urlop</code> na kanale <code class="text-slate-300">│〔🏝️〕・urlopy</code>, aby sprawdzić: zasady wypisania urlopu, warunki jego ważności, co zrobić, by został uznany przez zarząd.</p>
+                            <p>Od rangi <code class="text-amber-300">@🔧・Mechanik</code> macie możliwość wykupienia sobie z <code class="text-slate-300">│〔💰〕・bazarek-plusów</code> pozwolenia na tazer. Koszt to 2 plusy. Wystarczy, że użyjecie na swoim tickecie komendy <code class="text-amber-300">!tazer</code>. Pamiętajcie, że abyście mogli odebrać tazer od zarządu musicie mieć licencję na broń.</p>
+                        </div>
+                        <div class="read-card rounded-xl p-4 space-y-2.5 border-l-cyan-400">
+                            <div class="font-mono text-xs font-bold uppercase text-cyan-300">FullTune, zniżki i bony</div>
+                            <div class="p-3 rounded-xl bg-lsc-elevated/80 border border-lsc-line space-y-1.5">
+                                <div class="font-bold text-white">🛠️ CO WCHODZI W SKŁAD FULLTUNE (LscAPL.)</div>
+                                <ul class="list-disc list-inside text-slate-200 space-y-1 text-xs sm:text-[13px]">
+                                    <li>SILNIK, HAMULCE, SKRZYNIA BIEGÓW, TURBO</li>
+                                    <li>WSZYSTKO Z KATEGORII MODYFIKACJE WIZUALNE</li>
+                                    <li>ZAWIESZENIE – ZAWSZE PYTAMY KLIENTA CZY NA PENO CHCE ZMIENIĆ ZAWIESZENIE, PONIEWAŻ MOŻE ONO ZMIENIĆ OSIĄGI AUTA</li>
+                                </ul>
+                            </div>
+                            <p>Jeśli klient pracuje jednocześnie we frakcji i firmie, a oba te joby posiadają u nas zniżki, to zawsze bierzecie tą największą.</p>
+                            <p>Zniżek z frakcji i firm nie łączymy z bonami. Jeśli klient ma bon na FT (100% lub 50%) i dodatkowo robi wizualki, liczymy je osobno, a następnie obie kwoty łączymy w jedną fakturę.</p>
+                        </div>
                     </div>
-                    <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line">Jeśli klient pracuje jednocześnie we frakcji i firmie, a oba te joby posiadają u nas zniżki, to zawsze bierzecie tą największą.</div>
-                    <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line">Zniżek z frakcji i firm nie łączymy z bonami. Jeśli klient ma bon na FT (100% lub 50%) i dodatkowo robi wizualki, liczymy je osobno, a następnie obie kwoty łączymy w jedną fakturę.</div>
-                    <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line">Użyj komendy <code class="text-amber-300">/urlop</code> na kanale <code class="text-slate-300">│〔🏝️〕・urlopy</code>, aby sprawdzić: zasady wypisania urlopu, warunki jego ważności, co zrobić, by został uznany przez zarząd.</div>
-                    <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line">Od rangi <code class="text-amber-300">@🔧・Mechanik</code> macie możliwość wykupienia sobie z <code class="text-slate-300">│〔💰〕・bazarek-plusów</code> pozwolenia na tazer. Koszt to 2 plusy. Wystarczy, że użyjecie na swoim tickecie komendy <code class="text-amber-300">!tazer</code>. Pamiętajcie, że abyście mogli odebrać tazer od zarządu musicie mieć licencję na broń.</div>
                 `;
             } else if (type === 'pricing') {
                 titleEl.textContent = 'Cennik i Bazarek Plusów';
                 bodyEl.innerHTML = `
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-400/35 text-emerald-200">👼 Dzieci: mycia i naprawy za darmo.</div>
-                        <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200">❗️ Zniżki: na nitro oraz zestawy naprawcze, reparacyjne i regulowane zawieszenie i V12 nikt nie ma zniżki.</div>
-                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line space-y-1">
-                            <div class="font-bold text-amber-300 uppercase text-xs">FULLTUNE</div>
-                            <div class="flex justify-between"><span>Auto z car dealera</span><span class="font-mono text-amber-300">koszt auta * 0.55</span></div>
-                            <div class="flex justify-between"><span>Auto limitowane</span><span class="font-mono text-amber-300">5.5 mln</span></div>
-                            <div class="flex justify-between"><span>Helka</span><span class="font-mono text-amber-300">5.5 mln</span></div>
+                        <div class="rounded-xl p-3.5 bg-emerald-950/55 border border-emerald-400/40 text-emerald-200 font-medium">👼 Dzieci: mycia i naprawy za darmo.</div>
+                        <div class="rounded-xl p-3.5 bg-rose-950/65 border border-rose-500/45 text-rose-200 font-medium">❗️ Zniżki: na nitro oraz zestawy naprawcze, reparacyjne i regulowane zawieszenie i V12 nikt nie ma zniżki.</div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="read-card rounded-xl p-4 space-y-1.5">
+                            <div class="font-mono text-xs font-bold uppercase text-amber-300 mb-1">FULLTUNE</div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Auto z car dealera</span><span class="font-mono font-bold text-amber-300">koszt auta * 0.55</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Auto limitowane</span><span class="font-mono font-bold text-amber-300">5.5 mln</span></div>
+                            <div class="flex justify-between py-1"><span>Helka</span><span class="font-mono font-bold text-amber-300">5.5 mln</span></div>
                         </div>
-                        <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line space-y-1">
-                            <div class="font-bold text-amber-300 uppercase text-xs">Cena Silników</div>
-                            <div class="flex justify-between"><span>V6 3.0L</span><span class="font-mono text-amber-300">5 MLN</span></div>
-                            <div class="flex justify-between"><span>V8 4.4L</span><span class="font-mono text-amber-300">7.5 MLN</span></div>
-                            <div class="flex justify-between"><span>V10 6.0L</span><span class="font-mono text-amber-300">10 MLN</span></div>
-                            <div class="flex justify-between"><span>V12 6.0L</span><span class="font-mono text-rose-300">50 MLN</span></div>
+                        <div class="read-card rounded-xl p-4 space-y-1.5 border-l-cyan-400">
+                            <div class="font-mono text-xs font-bold uppercase text-cyan-300 mb-1">Cena Silników</div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>V6 3.0L</span><span class="font-mono font-bold text-amber-300">5 MLN</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>V8 4.4L</span><span class="font-mono font-bold text-amber-300">7.5 MLN</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>V10 6.0L</span><span class="font-mono font-bold text-amber-300">10 MLN</span></div>
+                            <div class="flex justify-between py-1"><span>V12 6.0L</span><span class="font-mono font-bold text-rose-300">50 MLN</span></div>
                         </div>
-                        <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line space-y-1.5">
-                            <div class="font-bold text-cyan-300 uppercase text-xs">Tuning Mechaniczny w Tablecie</div>
-                            <div><div class="flex justify-between"><span>Podtlenek (nitro) szt.</span><span class="font-mono text-amber-300">2 875 000 $</span></div><p class="text-[11px] text-slate-400">bierzecie za podtlenek gotówkę do kieszeni i kupujecie w naszym sklepie za 2.4mln = 475.000$ zarobku dla was</p></div>
-                            <div><div class="flex justify-between"><span>Podtlenek (nitro) od klienta szt.</span><span class="font-mono text-amber-300">475 tyś szt</span></div><p class="text-[11px] text-slate-400">jeśli przyjedzie do was klient i posiada swoją butlę podtlenku to ją montujecie i w gotówce od niego bierzecie 475 tyś ,,pieniądze są dla was''</p></div>
-                            <div class="flex justify-between"><span>Hamulce ceramiczne</span><span class="font-mono text-amber-300">1.5mil</span></div>
-                            <div class="flex justify-between"><span>Tuning driftu</span><span class="font-mono text-amber-300">150.000$</span></div>
-                            <div><div class="flex justify-between"><span>Regulowane zawieszenie</span><span class="font-mono text-amber-300">8 mln</span></div><p class="text-[11px] text-slate-400">bierzecie za pilot zawieszenia gotówkę do kieszeni i kupujecie w naszym sklepie za 7.7mln = 300.000$ zarobku dla was</p></div>
+                        <div class="read-card rounded-xl p-4 space-y-2 border-l-cyan-400">
+                            <div class="font-mono text-xs font-bold uppercase text-cyan-300">Tuning Mechaniczny w Tablecie</div>
+                            <div class="pb-1.5 border-b border-lsc-line/60"><div class="flex justify-between"><span>Podtlenek (nitro) szt.</span><span class="font-mono font-bold text-amber-300">2 875 000 $</span></div><p class="text-[11px] text-slate-400 mt-0.5">bierzecie za podtlenek gotówkę do kieszeni i kupujecie w naszym sklepie za 2.4mln = 475.000$ zarobku dla was</p></div>
+                            <div class="pb-1.5 border-b border-lsc-line/60"><div class="flex justify-between"><span>Podtlenek (nitro) od klienta szt.</span><span class="font-mono font-bold text-amber-300">475 tyś szt</span></div><p class="text-[11px] text-slate-400 mt-0.5">jeśli przyjedzie do was klient i posiada swoją butlę podtlenku to ją montujecie i w gotówce od niego bierzecie 475 tyś ,,pieniądze są dla was''</p></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Hamulce ceramiczne</span><span class="font-mono font-bold text-amber-300">1.5mil</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Tuning driftu</span><span class="font-mono font-bold text-amber-300">150.000$</span></div>
+                            <div><div class="flex justify-between"><span>Regulowane zawieszenie</span><span class="font-mono font-bold text-amber-300">8 mln</span></div><p class="text-[11px] text-slate-400 mt-0.5">bierzecie za pilot zawieszenia gotówkę do kieszeni i kupujecie w naszym sklepie za 7.7mln = 300.000$ zarobku dla was</p></div>
                         </div>
-                        <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line space-y-1">
-                            <div class="font-bold text-emerald-300 uppercase text-xs">CENNIK PANCERZA &amp; SERWIS</div>
-                            <div class="flex justify-between"><span>Poziom 1 · -10% obrażeń</span><span class="font-mono text-amber-300">850 000 $</span></div>
-                            <div class="flex justify-between"><span>Poziom 2 · -20% obrażeń</span><span class="font-mono text-amber-300">1 900 000 $</span></div>
-                            <div class="flex justify-between"><span>Poziom 3 · -30% obrażeń</span><span class="font-mono text-amber-300">3 200 000 $</span></div>
-                            <div class="flex justify-between"><span>Poziom 4 · -40% obrażeń</span><span class="font-mono text-amber-300">5 000 000 $</span></div>
-                            <div class="flex justify-between"><span>Poziom 5 · -50% obrażeń (2x wytrzym.)</span><span class="font-mono text-amber-300">7 500 000 $</span></div>
-                            <div class="flex justify-between pt-1"><span>Mycie / Naprawa warsztat / Poza</span><span class="font-mono text-amber-300">3k / 5k / 7.5k</span></div>
-                            <div class="flex justify-between"><span>Naprawka (10 szt. = 1 rep. gratis) / Rep.</span><span class="font-mono text-amber-300">5k / 2k</span></div>
-                            <div class="flex justify-between"><span>Batonik LSC (6.500$ gotówką, reszta dla was)</span><span class="font-mono text-amber-300">6.500$</span></div>
+                        <div class="read-card rounded-xl p-4 space-y-1.5 border-l-emerald-400">
+                            <div class="font-mono text-xs font-bold uppercase text-emerald-300 mb-1">CENNIK PANCERZA &amp; SERWIS</div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Poziom 1 · -10% obrażeń</span><span class="font-mono font-bold text-amber-300">850 000 $</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Poziom 2 · -20% obrażeń</span><span class="font-mono font-bold text-amber-300">1 900 000 $</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Poziom 3 · -30% obrażeń</span><span class="font-mono font-bold text-amber-300">3 200 000 $</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Poziom 4 · -40% obrażeń</span><span class="font-mono font-bold text-amber-300">5 000 000 $</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Poziom 5 · -50% obrażeń (2x wytrzym.)</span><span class="font-mono font-bold text-amber-300">7 500 000 $</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Mycie / Naprawa warsztat / Poza</span><span class="font-mono font-bold text-amber-300">3k / 5k / 7.5k</span></div>
+                            <div class="flex justify-between py-1 border-b border-lsc-line/60"><span>Naprawka (10 szt. = 1 rep. gratis) / Rep.</span><span class="font-mono font-bold text-amber-300">5k / 2k</span></div>
+                            <div class="flex justify-between py-1"><span>Batonik LSC (6.500$ gotówką, reszta dla was)</span><span class="font-mono font-bold text-amber-300">6.500$</span></div>
                         </div>
                     </div>
-                    <div class="p-3.5 rounded-xl bg-lsc-bg border border-lsc-line space-y-1.5">
-                        <div class="font-bold text-amber-300 uppercase text-xs">Tuning Wizualny — CARDEALER</div>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono">
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>0-100k</span><span class="text-amber-300">22.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>100k-200k</span><span class="text-amber-300">25.500$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>200k-400k</span><span class="text-amber-300">28.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>400k-800k</span><span class="text-amber-300">32.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>800k-1M</span><span class="text-amber-300">40.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>1M-1.5M</span><span class="text-amber-300">50.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>1.5M-2M</span><span class="text-amber-300">60.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>2M-2.5M</span><span class="text-amber-300">65.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>2.5M-3M</span><span class="text-amber-300">70.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>3M+</span><span class="text-amber-300">75.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>Limitowane</span><span class="text-amber-300">150.000$</span></div>
-                            <div class="p-2 rounded bg-lsc-surface flex justify-between"><span>Helka</span><span class="text-amber-300">150.000$</span></div>
+
+                    <div class="read-card rounded-xl p-4 space-y-2">
+                        <div class="font-mono text-xs font-bold uppercase text-amber-300">Tuning Wizualny — CARDEALER</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>0 - 100 000$</span><span class="text-amber-300 font-bold">22.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>100 001$ - 200 000$</span><span class="text-amber-300 font-bold">25.500$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>200 001$ - 400 000$</span><span class="text-amber-300 font-bold">28.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>400 001$ - 800 000$</span><span class="text-amber-300 font-bold">32.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>800 001$ - 1 000 000$</span><span class="text-amber-300 font-bold">40.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>1 000 001$ - 1 500 000$</span><span class="text-amber-300 font-bold">50.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>1 500 001$ - 2 000 000$</span><span class="text-amber-300 font-bold">60.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>2 000 001$ - 2 500 000$</span><span class="text-amber-300 font-bold">65.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>2 500 001$ - 3 000 000$</span><span class="text-amber-300 font-bold">70.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-lsc-line flex justify-between"><span>3 000 000$ +</span><span class="text-amber-300 font-bold">75.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-amber-400/40 flex justify-between"><span>Auto limitowane</span><span class="text-amber-300 font-bold">150.000$</span></div>
+                            <div class="p-2.5 rounded-lg bg-lsc-elevated border border-amber-400/40 flex justify-between"><span>Helka</span><span class="text-amber-300 font-bold">150.000$</span></div>
                         </div>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="font-bold text-emerald-300 uppercase text-xs">BAZAREK PLUSÓW</div>
-                        ${BAZAREK.map(([a, b]) => `<div class="p-2.5 rounded-xl bg-lsc-bg border border-lsc-line flex justify-between gap-2"><span>${esc(a)}</span><span class="font-mono text-emerald-300 flex-shrink-0">${esc(b)}</span></div>`).join('')}
+
+                    <div class="space-y-2">
+                        <div class="font-mono text-xs font-bold uppercase text-emerald-300">BAZAREK PLUSÓW</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            ${BAZAREK.map(([a, b]) => `
+                                <div class="read-card rounded-xl p-3 flex items-center justify-between gap-2 border-l-emerald-400">
+                                    <span class="text-slate-200 wrap-any">${esc(a)}</span>
+                                    <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 flex-shrink-0">${esc(b)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
                 `;
             } else if (type === 'announcements') {
                 titleEl.textContent = 'Ogłoszenia zarządu';
                 bodyEl.innerHTML = cachedAnnouncements.length
                     ? cachedAnnouncements.map(r => `
-                        <div class="p-4 rounded-xl bg-lsc-bg border border-lsc-line space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-bold text-amber-300">${esc(r.title || 'Ogłoszenie')}</span>
+                        <div class="read-card rounded-xl p-4 space-y-2 border-l-cyan-400">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-bold text-amber-300 text-sm sm:text-base">${esc(r.title || 'Ogłoszenie')}</span>
                                 <span class="font-mono text-[11px] text-slate-400">${r.created_at ? new Date(r.created_at).toLocaleString('pl-PL') : ''}</span>
                             </div>
-                            <p class="whitespace-pre-line wrap-any">${esc(r.content || '')}</p>
+                            <p class="whitespace-pre-line wrap-any text-slate-200">${esc(r.content || '')}</p>
                             <div class="pt-1">
-                                <a href="ogloszenia.html?title=${encodeURIComponent(r.title || '')}&content=${encodeURIComponent(r.content || '')}" class="text-xs font-bold text-cyan-300 hover:underline">
-                                    Otwórz w generatorze ogłoszeń →
+                                <a href="ogloszenia.html?title=${encodeURIComponent(r.title || '')}&content=${encodeURIComponent(r.content || '')}" class="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-300 hover:underline">
+                                    <span>Otwórz w generatorze ogłoszeń</span>
+                                    <i class="fa-solid fa-arrow-right text-[11px]"></i>
                                 </a>
                             </div>
                         </div>
                     `).join('')
-                    : `<div class="p-4 rounded-xl bg-lsc-bg border border-lsc-line text-slate-400">Brak zapisanych ogłoszeń w Supabase.</div>`;
+                    : `<div class="read-card rounded-xl p-4 text-slate-400">Brak opublikowanych ogłoszeń.</div>`;
             }
 
             backdrop.classList.add('active');
