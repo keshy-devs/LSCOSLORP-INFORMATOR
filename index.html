@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>LSC • Hub Informacyjny i Baza Wiedzy | Oslo RP</title>
+    <title>LSC • Centrum Frakcji | Oslo RP</title>
 
-    <meta property="og:title" content="LSC • Hub Informacyjny i Baza Wiedzy">
-    <meta property="og:description" content="Regulamin, statusy, C8, zasady raportów i zniżek, bazarek plusów oraz pełny cennik Los Santos Customs.">
+    <meta property="og:title" content="LSC • Centrum Frakcji | Oslo RP">
+    <meta property="og:description" content="Strefa nauki, test na młodszego mechanika, regulamin, cennik, bazarek i ogłoszenia Los Santos Customs.">
     <meta property="og:image" content="https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/logolsc.png">
     <meta name="theme-color" content="#070a12">
 
@@ -38,62 +38,75 @@
         }
     </script>
     <style>
-        html { scroll-behavior: smooth; }
         body {
             background-color: #070a12;
             color: #f8fafc;
             background-image:
-                radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.13), transparent 52%),
-                radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.08), transparent 45%),
+                radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.12), transparent 48%),
+                radial-gradient(circle at 85% 10%, rgba(251, 191, 36, 0.12), transparent 48%),
                 linear-gradient(180deg, #070a12 0%, #0b101d 100%);
             overflow-x: hidden;
         }
 
-        #scroll-progress {
+        /* Rozsuwana kurtyna startowa w stylu paneli ze screena */
+        #intro-curtain {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: linear-gradient(90deg, #fbbf24, #f43f5e, #34d399, #38bdf8);
-            transform-origin: left center;
-            transform: scaleX(0);
-            z-index: 70;
+            inset: 0;
+            z-index: 80;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
             pointer-events: none;
+        }
+        .curtain-panel {
+            background: #0d1322;
+            border-right: 1px solid rgba(56, 189, 248, 0.18);
+            transform: translateY(0);
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
+        }
+        #intro-curtain.done .curtain-panel:nth-child(odd) {
+            transform: translateY(-100%);
+        }
+        #intro-curtain.done .curtain-panel:nth-child(even) {
+            transform: translateY(100%);
         }
 
         .rp-box {
             background-color: #0d1322;
             border: 1px solid #27385c;
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+            transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .rp-box:hover {
-            border-color: rgba(251, 191, 36, 0.38);
-            box-shadow: 0 14px 30px -18px rgba(251, 191, 36, 0.28);
+            border-color: rgba(251, 191, 36, 0.35);
         }
 
         .lsc-card {
             background-color: #070a12;
             border: 1px solid rgba(39, 56, 92, 0.85);
-            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
             will-change: transform;
         }
         .lsc-card:hover {
             transform: translateY(-2px);
-            border-color: rgba(251, 191, 36, 0.45);
-            background-color: #0a101d;
+            border-color: rgba(251, 191, 36, 0.42);
         }
 
-        .reveal-item {
-            opacity: 0;
-            transform: translateY(14px);
-            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform, opacity;
+        .action-tile {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+            will-change: transform;
         }
-        .reveal-item.is-visible {
-            opacity: 1;
-            transform: translateY(0);
+        .action-tile:hover {
+            transform: translateY(-3px);
+        }
+
+        .view-panel {
+            animation: viewFade 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes viewFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .slant-title {
@@ -106,21 +119,25 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            .reveal-item { opacity: 1; transform: none; transition: none; }
-            .rp-box, .lsc-card, a, button { transition: none !important; }
+            #intro-curtain { display: none; }
+            .view-panel, .action-tile, .lsc-card, .rp-box { animation: none !important; transition: none !important; }
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
 
-    <!-- PASEK POSTĘPU PRZEWIJANIA -->
-    <div id="scroll-progress" aria-hidden="true"></div>
+    <!-- ANIMACJA WEJŚCIA -->
+    <div id="intro-curtain" aria-hidden="true">
+        <div class="curtain-panel"></div>
+        <div class="curtain-panel"></div>
+        <div class="curtain-panel"></div>
+        <div class="curtain-panel"></div>
+    </div>
 
     <!-- NAGŁÓWEK -->
-    <header class="sticky top-0 z-50 bg-rp-950/90 backdrop-blur-md border-b border-rp-border transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <a href="#" class="flex items-center gap-3 min-w-0 group">
+    <header class="sticky top-0 z-50 bg-rp-950/90 backdrop-blur-md border-b border-rp-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="setView('home')" class="flex items-center gap-3 min-w-0 text-left cursor-pointer group">
                 <div class="w-11 h-11 rounded-xl border border-amber-400/50 bg-rp-900 overflow-hidden flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <img src="logolsc.png" alt="Logo LSC" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
                     <i class="fa-solid fa-wrench text-amber-400 text-lg hidden"></i>
@@ -128,45 +145,41 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <span class="font-display slant-title font-bold text-lg sm:text-xl text-white uppercase truncate">LOS SANTOS CUSTOMS</span>
-                        <span class="hidden sm:inline-flex font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">
-                            HUB WIEDZY
+                        <span class="hidden sm:inline-flex font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/35">
+                            OSLO RP
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400 truncate">Regulamin • Statusy i C8 • Cennik • Bazarek • Ogłoszenia</p>
+                    <p class="text-xs text-slate-400 truncate">Strefa nauki • Test na młodszego • Cennik • Ogłoszenia</p>
                 </div>
-            </a>
+            </button>
 
             <div class="flex items-center gap-2 flex-wrap">
-                <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 active:scale-[0.98] transition text-xs font-bold flex items-center gap-2">
+                <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] transition text-xs font-bold text-slate-950 flex items-center gap-2">
                     <i class="fa-solid fa-calculator"></i>
-                    <span>Kalkulator Faktur</span>
+                    <span>Obliczanie faktur</span>
                 </a>
                 <a href="ogloszenia.html" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 active:scale-[0.98] transition text-xs font-bold text-indigo-200 flex items-center gap-2">
                     <i class="fa-solid fa-bullhorn text-indigo-300"></i>
                     <span>Ogłoszenia</span>
                 </a>
-                <a href="zarzad.html" class="px-3.5 py-2 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border active:scale-[0.98] transition text-xs font-bold text-slate-100 flex items-center gap-2">
-                    <i class="fa-solid fa-crown text-amber-400"></i>
-                    <span>Zarząd</span>
-                </a>
             </div>
         </div>
 
-        <!-- NAWIGACJA SEKCJI + WYSZUKIWARKA -->
+        <!-- ZAKŁADKI WIDOKÓW (ZAMIAST DŁUGIEGO PRZEWIJANIA) -->
         <div class="bg-rp-900/95 border-t border-rp-border/80">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 text-xs font-bold">
-                    <a href="#sec-ogloszenia" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Ogłoszenia i zasady</a>
-                    <a href="#sec-regulamin" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Regulamin (1–35)</a>
-                    <a href="#sec-statusy" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Statusy i C8</a>
-                    <a href="#sec-cennik" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Cennik i zniżki</a>
-                    <a href="#sec-bazarek" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Bazarek plusów</a>
-                </nav>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                <div id="view-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 text-xs font-bold">
+                    <button type="button" data-view="home" onclick="setView('home')" class="view-tab px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition">Start</button>
+                    <button type="button" data-view="learn" onclick="setView('learn')" class="view-tab px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition">Strefa nauki</button>
+                    <button type="button" data-view="exam" onclick="setView('exam')" class="view-tab px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition">Test na młodszego</button>
+                    <button type="button" data-view="pricing" onclick="setView('pricing')" class="view-tab px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition">Cennik i bazarek</button>
+                    <button type="button" data-view="news" onclick="setView('news')" class="view-tab px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition">Ogłoszenia</button>
+                </div>
 
-                <div class="relative w-full lg:w-80 flex-shrink-0">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="search" id="hub-search" placeholder="Szukaj w regulaminie, cenniku, bazarku..." class="w-full bg-rp-950 border border-rp-border rounded-xl pl-9 pr-8 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
-                    <button type="button" id="clear-search" onclick="clearHubSearch()" class="hidden text-slate-400 hover:text-white text-xs absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer" title="Wyczyść">
+                <div class="relative w-full md:w-72 flex-shrink-0">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="search" id="quick-search" placeholder="Filtruj w aktywnej zakładce..." class="w-full bg-rp-950 border border-rp-border rounded-xl pl-8 pr-7 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+                    <button type="button" id="clear-q" onclick="clearSearch()" class="hidden text-slate-400 hover:text-white text-xs absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -175,286 +188,326 @@
     </header>
 
     <!-- GŁÓWNA TREŚĆ -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-8 flex-grow w-full min-w-0">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full min-w-0">
 
-        <!-- HERO + SZYBKIE KARTY -->
-        <section class="rp-box reveal-item rounded-2xl p-6 sm:p-7 space-y-6">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-rp-border pb-5">
-                <div class="space-y-1.5">
-                    <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span>OSLO RP • BAZA WIEDZY MECHANIKA</span>
+        <!-- WIDOK 1: START (EKRAN WEJŚCIOWY Z LOGO I DWOMA GŁÓWNYMI KAFELKAMI) -->
+        <section id="view-home" class="view-panel space-y-6">
+            <div class="rp-box rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left min-w-0">
+                    <div class="w-24 h-24 rounded-2xl border-2 border-amber-400/50 bg-rp-950 overflow-hidden flex items-center justify-center flex-shrink-0 shadow-lg">
+                        <img src="logolsc.png" alt="Logo LSC" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+                        <i class="fa-solid fa-wrench text-amber-400 text-3xl hidden"></i>
                     </div>
-                    <h1 class="font-display slant-title text-2xl sm:text-3xl font-bold text-white uppercase">
-                        Centrum Informacyjne Los Santos Customs
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
-                        Wszystkie kluczowe zasady służby, kody statusów i C8, rozliczenia raportów, rabaty oraz aktualny cennik w jednym miejscu.
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap gap-2.5 flex-shrink-0">
-                    <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-rp-850 hover:bg-rp-800 border border-amber-400/40 text-xs font-bold text-amber-300 transition flex items-center gap-2">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
-                        <span>Kalkulator zlecenia</span>
-                    </a>
-                    <button type="button" onclick="syncSupabaseFeed()" class="px-4 py-2.5 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border text-xs font-bold text-slate-200 transition cursor-pointer flex items-center gap-2">
-                        <i id="sync-icon" class="fa-solid fa-rotate"></i>
-                        <span>Odśwież ogłoszenia</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="lsc-card rounded-xl p-4 space-y-1.5">
-                    <div class="text-[11px] font-mono uppercase font-bold text-rose-300">Raporty i „suma all”</div>
-                    <p class="text-xs text-slate-300 leading-relaxed">Po każdej służbie uzupełnij raport + tygodniową <strong>„sumę all”</strong> (resetuje się co tydzień). Brak raportu lub sumy all = brak wypłaty / lota.</p>
-                </div>
-                <div class="lsc-card rounded-xl p-4 space-y-1.5">
-                    <div class="text-[11px] font-mono uppercase font-bold text-amber-300">Własne auto i faktury</div>
-                    <p class="text-xs text-slate-300 leading-relaxed">Własnego zlecenia lub silnika V6/V8/V10 nie rozliczasz sam – musi to zweryfikować inny pracownik. Zrobienie własnego auta bez faktury = <strong>PERM</strong>.</p>
-                </div>
-                <div class="lsc-card rounded-xl p-4 space-y-1.5">
-                    <div class="text-[11px] font-mono uppercase font-bold text-sky-300">Zniżki i bony</div>
-                    <p class="text-xs text-slate-300 leading-relaxed">Przy frakcji + firmie bierzesz <strong>największą</strong> zniżkę. Zniżek nie łączysz z bonami; FT i wizualki liczysz osobno i łączysz w jedną fakturę.</p>
-                </div>
-                <div class="lsc-card rounded-xl p-4 space-y-1.5">
-                    <div class="text-[11px] font-mono uppercase font-bold text-emerald-300">Urlopy i tazer</div>
-                    <p class="text-xs text-slate-300 leading-relaxed">Urlop zgłaszasz komendą <code class="text-amber-300">/urlop</code> na kanale urlopy + dopisek <code class="text-amber-300">URLOP</code>. Tazer: od rangi Mechanik za 2 plusy (<code class="text-amber-300">!tazer</code>) + licencja.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- 1. OGŁOSZENIA, RAPORTY, BONY, FULLTUNE, URLOPY -->
-        <section id="sec-ogloszenia" class="reveal-item space-y-4 searchable-section">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase flex items-center gap-2.5">
-                    <i class="fa-solid fa-bullhorn text-amber-400"></i>
-                    <span>Ogłoszenia zarządu, raporty i procedury</span>
-                </h2>
-                <span id="db-status-pill" class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-rp-900 border border-rp-border text-slate-400">
-                    Łączenie z Supabase...
-                </span>
-            </div>
-
-            <div id="supabase-announcements" class="hidden space-y-3"></div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="rp-box rounded-2xl p-5 space-y-4 searchable-card">
-                    <h3 class="font-display font-bold text-base uppercase text-amber-300 flex items-center gap-2">
-                        <i class="fa-solid fa-clipboard-check"></i> Raporty, wypłaty i urlopy
-                    </h3>
-                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                        <li class="lsc-card rounded-xl p-3">
-                            <strong>Obowiązek raportu:</strong> Raport jest wizytówką pracy i podstawą do rozliczeń. Po każdej zakończonej służbie należy go uzupełnić. <span class="text-rose-300 font-semibold">Brak raportu = brak wypłaty / lota.</span>
-                        </li>
-                        <li class="lsc-card rounded-xl p-3">
-                            <strong>„Suma all”:</strong> Suma wszystkich przepracowanych godzin z całego tygodnia – wpisanie jest obowiązkowe (<span class="text-rose-300 font-semibold">brak sumy all = brak wypłaty</span>). Na początku nowego tygodnia resetuje się i należy ją aktualizować na bieżąco.
-                        </li>
-                        <li class="lsc-card rounded-xl p-3">
-                            <strong>Urlopy (<code class="text-amber-300">/urlop</code>):</strong> Użyj komendy <code class="text-amber-300">/urlop</code> na kanale <code class="text-slate-300">│〔🏝️〕・urlopy</code>, aby sprawdzić zasady wypisania, warunki ważności i wymogi zarządu. Dodaj <code class="text-amber-300">URLOP</code> do nicku. Urlop z powodu bana skutkuje „lotą”, a urlop powyżej miesiąca wymaga uzgodnienia z zarządem.
-                        </li>
-                        <li class="lsc-card rounded-xl p-3">
-                            <strong>Tazer:</strong> Od rangi <code class="text-amber-300">@🔧・Mechanik</code> dostępny w <code class="text-slate-300">│〔💰〕・bazarek-plusów</code> za <strong>2 plusy</strong>. Na tickecie użyj komendy <code class="text-amber-300">!tazer</code> oraz pamiętaj o wymaganej licencji na broń.
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="rp-box rounded-2xl p-5 space-y-4 searchable-card">
-                    <h3 class="font-display font-bold text-base uppercase text-sky-300 flex items-center gap-2">
-                        <i class="fa-solid fa-gears"></i> Skład FullTune, zniżki i bony
-                    </h3>
-                    <div class="lsc-card rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-slate-200">
-                        <div class="font-bold text-white flex items-center justify-between">
-                            <span>🛠️ Co wchodzi w skład FullTune</span>
-                            <span class="font-mono text-[11px] text-slate-400">LscAPL.</span>
+                    <div class="space-y-2 min-w-0">
+                        <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">
+                            <span>LOS SANTOS CUSTOMS</span>
                         </div>
-                        <ul class="list-disc list-inside text-slate-300 space-y-1">
-                            <li><strong>Silnik</strong>, <strong>Hamulce</strong>, <strong>Skrzynia biegów</strong>, <strong>Turbo</strong></li>
-                            <li><strong>Wszystko z kategorii modyfikacje wizualne</strong></li>
-                            <li><strong>Zawieszenie</strong> – <em>zawsze pytaj klienta, czy na pewno chce zmienić zawieszenie, bo może zmienić osiągi auta.</em></li>
-                        </ul>
+                        <h1 class="font-display slant-title text-2xl sm:text-4xl font-bold text-white uppercase">
+                            Witaj w warsztacie LSC
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-400 max-w-xl">
+                            Wybierz moduł u góry lub kliknij jeden z kafelków poniżej, aby przejść do nauki, zasad testu na młodszego, ogłoszeń albo kalkulatora faktur.
+                        </p>
                     </div>
-
-                    <ul class="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                        <li class="lsc-card rounded-xl p-3">
-                            <strong>Zniżki frakcja + firma:</strong> Jeśli klient pracuje jednocześnie we frakcji i firmie i oba te joby mają u nas zniżki, zawsze bierzesz <strong>największą</strong>.
-                        </li>
-                        <li class="lsc-card rounded-xl p-3">
-                            <strong>Bony i rozdzielanie:</strong> Nie łączymy zniżek z frakcji i firm z bonami. Jeśli klient ma bon na FT (100% lub 50%) i robi dodatkowo wizualki, liczysz je osobno, a potem łączysz obie kwoty w jedną fakturę.
-                        </li>
-                    </ul>
                 </div>
-            </div>
-        </section>
 
-        <!-- 2. REGULAMIN FRAKCJI -->
-        <section id="sec-regulamin" class="rp-box reveal-item rounded-2xl p-5 sm:p-6 space-y-4 searchable-section">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
-                <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase flex items-center gap-2.5">
-                    <i class="fa-solid fa-scale-balanced text-rose-400"></i>
-                    <span>Regulamin Los Santos Customs</span>
-                </h2>
-                <span class="font-mono text-xs text-slate-400">Zasady służby, awansów i kar</span>
-            </div>
-
-            <div id="rules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </section>
-
-        <!-- 3. STATUSY I KOD 8 (C8) -->
-        <section id="sec-statusy" class="reveal-item grid grid-cols-1 lg:grid-cols-2 gap-5 searchable-section">
-            <div class="rp-box rounded-2xl p-5 space-y-3.5 searchable-card">
-                <h2 class="font-display slant-title text-xl font-bold text-white uppercase flex items-center gap-2">
-                    <i class="fa-solid fa-radio text-emerald-400"></i>
-                    <span>Statusy na służbie</span>
-                </h2>
-                <p class="text-xs text-slate-400">Każdy mechanik zobowiązany jest do posługiwania się poniższymi statusami:</p>
-                <div id="statuses-list" class="space-y-2 text-xs sm:text-sm"></div>
-            </div>
-
-            <div class="rp-box rounded-2xl p-5 space-y-3.5 searchable-card">
-                <h2 class="font-display slant-title text-xl font-bold text-white uppercase flex items-center gap-2">
-                    <i class="fa-solid fa-shield text-amber-400"></i>
-                    <span>Regulamin i zasady na Code 8 (C8)</span>
-                </h2>
-                <p class="text-xs text-slate-400">Code 8 – zbiórka wszystkich mechaników na duty w celu rozdysponowania jednostek.</p>
-                <ol id="c8-list" class="space-y-2 text-xs sm:text-sm text-slate-200 list-decimal list-inside"></ol>
-            </div>
-        </section>
-
-        <!-- 4. CENNIK -->
-        <section id="sec-cennik" class="rp-box reveal-item rounded-2xl p-5 sm:p-6 space-y-6 searchable-section">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
-                <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase flex items-center gap-2.5">
-                    <i class="fa-solid fa-tags text-amber-400"></i>
-                    <span>Cennik tuningu, usług i zniżek</span>
-                </h2>
-                <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="text-xs font-bold text-amber-300 hover:underline">
-                    Otwórz kalkulator →
+                <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] transition text-slate-950 font-display slant-title font-bold text-sm uppercase flex items-center gap-2.5 flex-shrink-0">
+                    <i class="fa-solid fa-calculator text-base"></i>
+                    <span>Przejdź do obliczania faktur</span>
                 </a>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                <div class="bg-emerald-950/50 border border-emerald-400/35 rounded-xl p-3.5 text-emerald-200">
-                    <strong>👼 Dzieci:</strong> mycia i naprawy za darmo.
+            <!-- DWA GŁÓWNE KAFELKI W STYLU Z DRUGIEGO SCREENU -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <button type="button" onclick="setView('learn')" class="action-tile rp-box rounded-2xl p-6 sm:p-7 text-left cursor-pointer border-sky-400/35 hover:border-sky-400 group">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="space-y-2">
+                            <span class="inline-block font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 uppercase">
+                                Baza wiedzy
+                            </span>
+                            <h2 class="font-display slant-title text-2xl font-bold text-white uppercase group-hover:text-sky-300 transition">
+                                Strefa nauki i regulamin
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Regulamin 1–35, statusy na służbie, zasady C8, skład FullTune, raporty, zniżki oraz bony.
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300 text-xl flex-shrink-0 group-hover:scale-105 transition">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-rp-border/70 flex items-center justify-between text-xs font-bold text-sky-300">
+                        <span>Otwórz strefę nauki</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </button>
+
+                <button type="button" onclick="setView('exam')" class="action-tile rp-box rounded-2xl p-6 sm:p-7 text-left cursor-pointer border-amber-400/35 hover:border-amber-400 group">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="space-y-2">
+                            <span class="inline-block font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30 uppercase">
+                                Egzamin praktykanta
+                            </span>
+                            <h2 class="font-display slant-title text-2xl font-bold text-white uppercase group-hover:text-amber-300 transition">
+                                Jak podejść do testu na młodszego
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Obowiązek po 4h, kto przeprowadza test, przebieg egzaminu, limit błędów i zasady 3 podejść.
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300 text-xl flex-shrink-0 group-hover:scale-105 transition">
+                            <i class="fa-solid fa-clipboard-question"></i>
+                        </div>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-rp-border/70 flex items-center justify-between text-xs font-bold text-amber-300">
+                        <span>Zobacz zasady testu</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- WIDOK 2: STREFA NAUKI (REGULAMIN, STATUSY, C8, ZASADY RAPORTÓW/ZNIŻEK/BONÓW) -->
+        <section id="view-learn" class="view-panel hidden space-y-5">
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="switchLearnSub('rules')" id="lsub-rules" class="lsub-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">Regulamin (1–35)</button>
+                <button type="button" onclick="switchLearnSub('statuses')" id="lsub-statuses" class="lsub-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">Statusy i Code 8</button>
+                <button type="button" onclick="switchLearnSub('procedures')" id="lsub-procedures" class="lsub-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">Raporty, FullTune, zniżki i bony</button>
+            </div>
+
+            <div id="learn-rules" class="rp-box rounded-2xl p-5 sm:p-6">
+                <div id="rules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div id="learn-statuses" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="rp-box rounded-2xl p-5 space-y-3">
+                    <h3 class="font-display font-bold text-base uppercase text-emerald-300">Statusy na służbie</h3>
+                    <p class="text-xs text-slate-400">Każdy mechanik zobowiązany jest do posługiwania się poniższymi statusami:</p>
+                    <div id="statuses-list" class="space-y-2 text-xs sm:text-sm"></div>
                 </div>
-                <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-3.5 text-rose-200">
-                    <strong>❗️ Brak zniżek:</strong> na nitro, zestawy naprawcze, zestawy reparacyjne, regulowane zawieszenie oraz V12 nikt nie ma zniżki.
+                <div class="rp-box rounded-2xl p-5 space-y-3">
+                    <h3 class="font-display font-bold text-base uppercase text-amber-300">Regulamin i zasady na C8</h3>
+                    <p class="text-xs text-slate-400">Code 8 – zbiórka wszystkich mechaników na duty w celu rozdysponowania jednostek.</p>
+                    <ol id="c8-list" class="space-y-2 text-xs sm:text-sm text-slate-200 list-decimal list-inside"></ol>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="lsc-card rounded-2xl p-4 space-y-2.5 searchable-card">
-                    <h3 class="font-display font-bold text-sm uppercase text-amber-300">FULLTUNE</h3>
-                    <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
-                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Auto z car dealera</span><span class="font-mono font-bold text-amber-300">koszt auta × 0.55</span></li>
-                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Auto limitowane</span><span class="font-mono font-bold text-amber-300">5.5 mln</span></li>
-                        <li class="flex justify-between gap-3 py-1"><span>Helka</span><span class="font-mono font-bold text-amber-300">5.5 mln</span></li>
-                    </ul>
+            <div id="learn-procedures" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="rp-box rounded-2xl p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <h3 class="font-display font-bold text-base uppercase text-amber-300">Raporty, urlopy i tazer</h3>
+                    <div class="lsc-card rounded-xl p-3">Raport jest wizytówką Waszej pracy i stanowi podstawę do rozliczeń. Po każdej zakończonej służbie obowiązkiem każdego z Was jest uzupełnienie raportu. <strong>Brak raportu = brak wypłaty/lota.</strong></div>
+                    <div class="lsc-card rounded-xl p-3">Dodatkowo, „suma all” to suma wszystkich przepracowanych godzin z całego tygodnia. Jej wpisanie jest obowiązkowe. <strong>Brak sumy all = brak wypłaty.</strong> Z początkiem nowego tygodnia suma all się resetuje, więc należy ją aktualizować na bieżąco.</div>
+                    <div class="lsc-card rounded-xl p-3">Użyj komendy <code class="text-amber-300">/urlop</code> na kanale <code class="text-slate-300">│〔🏝️〕・urlopy</code>, aby sprawdzić: zasady wypisania urlopu, warunki jego ważności, co zrobić, by został uznany przez zarząd.</div>
+                    <div class="lsc-card rounded-xl p-3">Od rangi <code class="text-amber-300">@🔧・Mechanik</code> macie możliwość wykupienia sobie z <code class="text-slate-300">│〔💰〕・bazarek-plusów</code> pozwolenia na tazer. Koszt to 2 plusy. Wystarczy, że użyjecie na swoim tickecie komendy <code class="text-amber-300">!tazer</code>. Pamiętajcie, że abyście mogli odebrać tazer od zarządu musicie mieć licencję na broń.</div>
                 </div>
 
-                <div class="lsc-card rounded-2xl p-4 space-y-2.5 searchable-card">
-                    <h3 class="font-display font-bold text-sm uppercase text-amber-300">Cena Silników</h3>
-                    <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
-                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>V6 3.0L</span><span class="font-mono font-bold text-amber-300">5 MLN</span></li>
-                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>V8 4.4L</span><span class="font-mono font-bold text-amber-300">7.5 MLN</span></li>
-                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>V10 6.0L</span><span class="font-mono font-bold text-amber-300">10 MLN</span></li>
-                        <li class="flex justify-between gap-3 py-1"><span>V12 6.0L</span><span class="font-mono font-bold text-rose-300">50 MLN (bez zniżki)</span></li>
-                    </ul>
-                </div>
-
-                <div class="lsc-card rounded-2xl p-4 space-y-2.5 searchable-card">
-                    <h3 class="font-display font-bold text-sm uppercase text-sky-300">Tuning Mechaniczny w Tablecie</h3>
-                    <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
-                        <li class="py-1 border-b border-rp-border/50">
-                            <div class="flex justify-between gap-2"><span>Podtlenek (nitro) – szt.</span><span class="font-mono font-bold text-amber-300">2 875 000 $</span></div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Gotówka za nitro do kieszeni, zakup w sklepie za 2.4 mln = 475 000 $ zarobku dla Ciebie.</p>
-                        </li>
-                        <li class="py-1 border-b border-rp-border/50">
-                            <div class="flex justify-between gap-2"><span>Podtlenek (nitro) od klienta – szt.</span><span class="font-mono font-bold text-amber-300">475 000 $</span></div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Klient ma własną butlę – montujesz i bierzesz 475 tys. $ w gotówce dla siebie.</p>
-                        </li>
-                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Hamulce ceramiczne</span><span class="font-mono font-bold text-amber-300">1.5 mln</span></li>
-                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Tuning driftu</span><span class="font-mono font-bold text-amber-300">150 000 $</span></li>
-                        <li class="py-1">
-                            <div class="flex justify-between gap-2"><span>Regulowane zawieszenie</span><span class="font-mono font-bold text-amber-300">8 mln</span></div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Gotówka za pilot do kieszeni, zakup w sklepie za 7.7 mln = 300 000 $ zarobku dla Ciebie.</p>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="space-y-5">
-                    <div class="lsc-card rounded-2xl p-4 space-y-2.5 searchable-card">
-                        <h3 class="font-display font-bold text-sm uppercase text-emerald-300">Cennik Pancerza</h3>
-                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
-                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Poziom 1 (-10% obrażeń)</span><span class="font-mono font-bold text-amber-300">850 000 $</span></li>
-                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Poziom 2 (-20% obrażeń)</span><span class="font-mono font-bold text-amber-300">1 900 000 $</span></li>
-                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Poziom 3 (-30% obrażeń)</span><span class="font-mono font-bold text-amber-300">3 200 000 $</span></li>
-                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Poziom 4 (-40% obrażeń)</span><span class="font-mono font-bold text-amber-300">5 000 000 $</span></li>
-                            <li class="flex justify-between gap-3 py-1"><span>Poziom 5 (-50% obrażeń / 2x wytrzym.)</span><span class="font-mono font-bold text-amber-300">7 500 000 $</span></li>
+                <div class="rp-box rounded-2xl p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <h3 class="font-display font-bold text-base uppercase text-sky-300">Skład FullTune, zniżki i bony</h3>
+                    <div class="lsc-card rounded-xl p-3.5 space-y-1.5">
+                        <div class="font-bold text-white">🛠️ CO WCHODZI W SKŁAD FULLTUNE (LscAPL.)</div>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1">
+                            <li>SILNIK, HAMULCE, SKRZYNIA BIEGÓW, TURBO</li>
+                            <li>WSZYSTKO Z KATEGORII MODYFIKACJE WIZUALNE</li>
+                            <li>ZAWIESZENIE – ZAWSZE PYTAMY KLIENTA CZY NA PENO CHCE ZMIENIĆ ZAWIESZENIE, PONIEWAŻ MOŻE ONO ZMIENIĆ OSIĄGI AUTA</li>
                         </ul>
                     </div>
-
-                    <div class="lsc-card rounded-2xl p-4 space-y-2.5 searchable-card">
-                        <h3 class="font-display font-bold text-sm uppercase text-purple-300">Czynności Serwisowe i Dodatkowe</h3>
-                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
-                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Mycie</span><span class="font-mono font-bold text-amber-300">3 000 $</span></li>
-                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Naprawa na warsztacie</span><span class="font-mono font-bold text-amber-300">5 000 $</span></li>
-                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Naprawa poza warsztatem</span><span class="font-mono font-bold text-amber-300">7 500 $</span></li>
-                            <li class="py-1 border-b border-rp-border/50">
-                                <div class="flex justify-between gap-2"><span>Sprzedaż zestawu naprawczego</span><span class="font-mono font-bold text-amber-300">5 000 $</span></div>
-                                <p class="text-[11px] text-slate-400">1 szt. zestawu reparacyjnego gratis przy zakupie 10 szt.</p>
-                            </li>
-                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Zestaw reperacyjny</span><span class="font-mono font-bold text-amber-300">2 000 $</span></li>
-                            <li class="py-1">
-                                <div class="flex justify-between gap-2"><span>Batonik LSC (1 szt.)</span><span class="font-mono font-bold text-amber-300">6 500 $</span></div>
-                                <p class="text-[11px] text-slate-400">Bierzesz od klienta 6 500 $ w gotówce – reszta dla Ciebie.</p>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <div class="lsc-card rounded-2xl p-4 space-y-3 searchable-card">
-                <h3 class="font-display font-bold text-sm uppercase text-amber-300">Tuning Wizualny (Cardealer)</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">0 – 100 000 $</span><span class="font-mono font-bold text-amber-300">22 000 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">100 001 – 200 000 $</span><span class="font-mono font-bold text-amber-300">25 500 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">200 001 – 400 000 $</span><span class="font-mono font-bold text-amber-300">28 000 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">400 001 – 800 000 $</span><span class="font-mono font-bold text-amber-300">32 000 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">800 001 – 1 000 000 $</span><span class="font-mono font-bold text-amber-300">40 000 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">1 000 001 – 1 500 000 $</span><span class="font-mono font-bold text-amber-300">50 000 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">1 500 001 – 2 000 000 $</span><span class="font-mono font-bold text-amber-300">60 000 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">2 000 001 – 2 500 000 $</span><span class="font-mono font-bold text-amber-300">65 000 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">2 500 001 – 3 000 000 $</span><span class="font-mono font-bold text-amber-300">70 000 $</span></div>
-                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">3 000 000 $ +</span><span class="font-mono font-bold text-amber-300">75 000 $</span></div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-                    <div class="bg-rp-900 border border-amber-400/30 rounded-xl p-2.5 flex justify-between"><span class="text-slate-200 font-semibold">Auto limitowane</span><span class="font-mono font-bold text-amber-300">150 000 $</span></div>
-                    <div class="bg-rp-900 border border-amber-400/30 rounded-xl p-2.5 flex justify-between"><span class="text-slate-200 font-semibold">Helka</span><span class="font-mono font-bold text-amber-300">150 000 $</span></div>
+                    <div class="lsc-card rounded-xl p-3">Jeśli klient pracuje jednocześnie we frakcji i firmie, a oba te joby posiadają u nas zniżki, to zawsze bierzecie tą największą.</div>
+                    <div class="lsc-card rounded-xl p-3">Zniżek z frakcji i firm nie łączymy z bonami. Jeśli klient ma bon na FT (100% lub 50%) i dodatkowo robi wizualki, liczymy je osobno, a następnie obie kwoty łączymy w jedną fakturę.</div>
                 </div>
             </div>
         </section>
 
-        <!-- 5. BAZAREK PLUSÓW -->
-        <section id="sec-bazarek" class="rp-box reveal-item rounded-2xl p-5 sm:p-6 space-y-4 searchable-section">
-            <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase flex items-center gap-2.5">
-                <i class="fa-solid fa-store text-emerald-400"></i>
-                <span>Bazarek Plusów</span>
-            </h2>
-            <div id="bazarek-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        <!-- WIDOK 3: JAK PODEJŚĆ DO TESTU NA MŁODSZEGO MECHANIKA -->
+        <section id="view-exam" class="view-panel hidden space-y-5">
+            <div class="rp-box rounded-2xl p-5 sm:p-6 space-y-4 border-amber-400/40">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
+                    <div>
+                        <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30 uppercase">
+                            Przypominam
+                        </span>
+                        <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase mt-1.5">
+                            Test na młodszego mechanika — jak podejść i zasady
+                        </h2>
+                    </div>
+                    <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-2">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Kalkulator do ćwiczeń faktur</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <div class="lsc-card rounded-xl p-4 space-y-2">
+                        <div class="font-mono text-xs font-bold uppercase text-amber-300">Wymagania i kto robi test</div>
+                        <p>Każdy <code class="text-amber-300">@🔧・Praktykant</code> po wyrobieniu <strong>4h</strong> ma obowiązek podejść do testu na młodszego mechanika – w innym przypadku nie otrzyma awansu!</p>
+                        <p>Taki test może wam wyrobić każdy od rangi <code class="text-emerald-300">@🔧・Majster</code>.</p>
+                    </div>
+
+                    <div class="lsc-card rounded-xl p-4 space-y-2">
+                        <div class="font-mono text-xs font-bold uppercase text-sky-300">Z czego składa się test</div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-200">
+                            <li><strong>5 pytań z regulaminu</strong></li>
+                            <li><strong>5 pytań z wiedzy o mechaniku na serwerze</strong></li>
+                            <li><strong>faktura do podliczenia</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <div class="lsc-card rounded-xl p-4">
+                        <strong class="text-amber-300">1.</strong> Na egzaminie można popełnić maksymalnie 3 błędy. Po trzecim błędzie egzamin zostaje oblany i nadawana jest odpowiednia ranga <code class="text-rose-300">@❌・NIEZDANE (1/3)</code> / <code class="text-rose-300">@❌・NIEZDANE (2/3)</code> / <code class="text-rose-300">@❌・NIEZDANE (3/3)</code>.
+                    </div>
+                    <div class="lsc-card rounded-xl p-4">
+                        <strong class="text-amber-300">2.</strong> Do testu można podejść maksymalnie 3 razy, po upływie 24 godzin od momentu niezdania poprzedniego.
+                    </div>
+                    <div class="bg-rose-950/60 border border-rose-500/45 rounded-xl p-4 text-rose-200">
+                        <strong class="text-rose-300">3.</strong> W przypadku trzykrotnego niezdania testu otrzymujesz LOTE za brak predyspozycji do bycia mechanikiem.
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <div id="empty-search-state" class="hidden rp-box rounded-2xl p-8 text-center text-sm text-slate-400">
-            Brak wyników pasujących do wpisanego hasła.
+        <!-- WIDOK 4: CENNIK I BAZAREK PLUSÓW -->
+        <section id="view-pricing" class="view-panel hidden space-y-5">
+            <div class="rp-box rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
+                    <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase">
+                        Cennik Tuningu Mechanicznego, Wizualnego, Pancerza, Serwisu i Zniżek
+                    </h2>
+                    <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">
+                        Przejdź do kalkulatora faktur →
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="bg-emerald-950/50 border border-emerald-400/35 rounded-xl p-3.5 text-emerald-200">
+                        <strong>👼 Dzieci:</strong> mycia i naprawy za darmo.
+                    </div>
+                    <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-3.5 text-rose-200">
+                        <strong>❗️ Zniżki:</strong> na nitro oraz zestawy naprawcze, reparacyjne i regulowane zawieszenie i V12 nikt nie ma zniżki.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="lsc-card rounded-xl p-4 space-y-1.5">
+                        <div class="font-display font-bold uppercase text-amber-300 mb-2">FULLTUNE</div>
+                        <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Auto z car dealera</span><span class="font-mono text-amber-300">koszt auta * 0.55</span></div>
+                        <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Auto limitowane</span><span class="font-mono text-amber-300">5.5 mln</span></div>
+                        <div class="flex justify-between py-1"><span>Helka</span><span class="font-mono text-amber-300">5.5 mln</span></div>
+                    </div>
+
+                    <div class="lsc-card rounded-xl p-4 space-y-1.5">
+                        <div class="font-display font-bold uppercase text-amber-300 mb-2">Cena Silników</div>
+                        <div class="flex justify-between py-1 border-b border-rp-border/50"><span>V6 3.0L</span><span class="font-mono text-amber-300">5 MLN</span></div>
+                        <div class="flex justify-between py-1 border-b border-rp-border/50"><span>V8 4.4L</span><span class="font-mono text-amber-300">7.5 MLN</span></div>
+                        <div class="flex justify-between py-1 border-b border-rp-border/50"><span>V10 6.0L</span><span class="font-mono text-amber-300">10 MLN</span></div>
+                        <div class="flex justify-between py-1"><span>V12 6.0L</span><span class="font-mono text-rose-300">50 MLN</span></div>
+                    </div>
+
+                    <div class="lsc-card rounded-xl p-4 space-y-2">
+                        <div class="font-display font-bold uppercase text-sky-300">Tuning Mechaniczny w Tablecie</div>
+                        <div class="py-1 border-b border-rp-border/50">
+                            <div class="flex justify-between"><span>Podtlenek (nitro) szt.</span><span class="font-mono text-amber-300">2 875 000 $</span></div>
+                            <p class="text-[11px] text-slate-400">bierzecie za podtlenek gotówkę do kieszeni i kupujecie w naszym sklepie za 2.4mln = 475.000$ zarobku dla was</p>
+                        </div>
+                        <div class="py-1 border-b border-rp-border/50">
+                            <div class="flex justify-between"><span>Podtlenek (nitro) od klienta szt.</span><span class="font-mono text-amber-300">475 tyś szt</span></div>
+                            <p class="text-[11px] text-slate-400">jeśli przyjedzie do was klient i posiada swoją butlę podtlenku to ją montujecie i w gotówce od niego bierzecie 475 tyś ,,pieniądze są dla was''</p>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Hamulce ceramiczne</span><span class="font-mono text-amber-300">1.5mil</span></div>
+                        <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Tuning driftu</span><span class="font-mono text-amber-300">150.000$</span></div>
+                        <div class="py-1">
+                            <div class="flex justify-between"><span>Regulowane zawieszenie</span><span class="font-mono text-amber-300">8 mln</span></div>
+                            <p class="text-[11px] text-slate-400">bierzecie za pilot zawieszenia gotówkę do kieszeni i kupujecie w naszym sklepie za 7.7mln = 300.000$ zarobku dla was</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="lsc-card rounded-xl p-4 space-y-1.5">
+                            <div class="font-display font-bold uppercase text-emerald-300 mb-2">CENNIK PANCERZA</div>
+                            <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Poziom 1 · -10% obrażeń</span><span class="font-mono text-amber-300">850 000 $</span></div>
+                            <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Poziom 2 · -20% obrażeń</span><span class="font-mono text-amber-300">1 900 000 $</span></div>
+                            <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Poziom 3 · -30% obrażeń</span><span class="font-mono text-amber-300">3 200 000 $</span></div>
+                            <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Poziom 4 · -40% obrażeń</span><span class="font-mono text-amber-300">5 000 000 $</span></div>
+                            <div class="flex justify-between py-1"><span>Poziom 5 · -50% obrażeń (auto wytrzymuje 2x więcej)</span><span class="font-mono text-amber-300">7 500 000 $</span></div>
+                        </div>
+
+                        <div class="lsc-card rounded-xl p-4 space-y-1.5">
+                            <div class="font-display font-bold uppercase text-purple-300 mb-2">Czynności Serwisowe i Usługi Dodatkowe</div>
+                            <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Mycie</span><span class="font-mono text-amber-300">3.000$</span></div>
+                            <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Naprawa na warsztacie</span><span class="font-mono text-amber-300">5.000$</span></div>
+                            <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Naprawa poza warsztatem</span><span class="font-mono text-amber-300">7.500$</span></div>
+                            <div class="py-1 border-b border-rp-border/50">
+                                <div class="flex justify-between"><span>Sprzedaż zestawu naprawczego</span><span class="font-mono text-amber-300">5.000$</span></div>
+                                <p class="text-[11px] text-slate-400">1 szt. zestawu reparacyjnego gratis przy zakupie 10szt</p>
+                            </div>
+                            <div class="flex justify-between py-1 border-b border-rp-border/50"><span>Zestaw reperacyjny</span><span class="font-mono text-amber-300">2.000$</span></div>
+                            <div class="py-1">
+                                <div class="flex justify-between"><span>Batonik LSC</span><span class="font-mono text-amber-300">6.500$</span></div>
+                                <p class="text-[11px] text-slate-400">bierzecie od klienta w gotówce 6.500$ za 1szt reszta dla was</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lsc-card rounded-xl p-4 space-y-2.5">
+                    <div class="font-display font-bold uppercase text-amber-300">Tuning Wizualny — CARDEALER</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>0 - 100 000$</span><span class="font-mono text-amber-300">22.000$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>100 001$ - 200 000$</span><span class="font-mono text-amber-300">25.500$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>200 001$ - 400 000$</span><span class="font-mono text-amber-300">28.000$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>400 001$ - 800 000$</span><span class="font-mono text-amber-300">32.000$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>800 001$ - 1 000 000$</span><span class="font-mono text-amber-300">40.000$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>1 000 001$ - 1 500 000$</span><span class="font-mono text-amber-300">50.000$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>1 500 001$ - 2 000 000$</span><span class="font-mono text-amber-300">60.000$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>2 000 001$ - 2 500 000$</span><span class="font-mono text-amber-300">65.000$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>2 500 001$ - 3 000 000$</span><span class="font-mono text-amber-300">70.000$</span></div>
+                        <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span>3 000 000$ +</span><span class="font-mono text-amber-300">75.000$</span></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                        <div class="bg-rp-900 border border-amber-400/30 rounded-xl p-2.5 flex justify-between"><span>Auto limitowane</span><span class="font-mono text-amber-300">150.000$</span></div>
+                        <div class="bg-rp-900 border border-amber-400/30 rounded-xl p-2.5 flex justify-between"><span>Helka</span><span class="font-mono text-amber-300">150.000$</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rp-box rounded-2xl p-5 sm:p-6 space-y-4">
+                <h3 class="font-display slant-title text-xl font-bold text-white uppercase">BAZAREK PLUSÓW</h3>
+                <div id="bazarek-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            </div>
+        </section>
+
+        <!-- WIDOK 5: OGŁOSZENIA OD ZARZĄDU -->
+        <section id="view-news" class="view-panel hidden space-y-4">
+            <div class="rp-box rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
+                    <div>
+                        <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase">Ogłoszenia zarządu dla pracowników</h2>
+                        <p id="db-status" class="text-xs text-slate-400 mt-0.5">Łączenie z Supabase...</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="loadAnnouncements()" class="px-3.5 py-2 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border text-xs font-bold text-slate-200 cursor-pointer">
+                            <i class="fa-solid fa-rotate mr-1"></i> Odśwież
+                        </button>
+                        <a href="ogloszenia.html" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-200">
+                            Panel wysyłania (Zarząd)
+                        </a>
+                    </div>
+                </div>
+
+                <div id="announcements-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <div id="no-filter-results" class="hidden rp-box rounded-2xl p-8 text-center text-sm text-slate-400">
+            Brak dopasowań w tej zakładce.
         </div>
     </main>
 
     <!-- STOPKA -->
-    <footer class="border-t border-rp-border bg-rp-950 py-5 mt-10">
+    <footer class="border-t border-rp-border bg-rp-950 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <span class="font-display font-bold text-slate-200 uppercase">LOS SANTOS CUSTOMS • OSLO RP</span>
-            <span>Baza wiedzy i procedur frakcyjnych</span>
+            <span>Centrum informacji i nauki frakcji</span>
         </div>
     </footer>
 
@@ -463,269 +516,246 @@
         const SUPABASE_KEY = 'sb_publishable_QaWcFVcPbbYKiDyo0TES4g_bGfxcT7q';
 
         const RULES = [
-            "Zakaz posiadania nielegalnych przedmiotów – obowiązuje całkowity zakaz posiadania wszelkich nielegalnych przedmiotów na służbie.",
-            "Ubiór i wyposażenie na służbie – na terenie warsztatu każdy mechanik zobowiązany jest do noszenia odpowiedniego ubioru, GPS-a, bodycama oraz plakietki z numerem odznaki.",
-            "Degradacja w przypadku młodszego mechanika – po degradacji z rangi @🔧・Młodszy Mechanik jedyną formą awansu jest odebranie go za 2 plusy.",
-            "Wykonywanie poleceń – obowiązek stosowania się do poleceń zarządu.",
-            "Naprawy poza służbą – nie wchodzisz na służbę tylko po to, aby naprawić własny pojazd. Złamanie tego przepisu skutkuje minusem.",
-            "Faktury – faktura musi być wystawiona po wykonaniu zlecenia bezpośrednio w tym zleceniu. Zakaz wpisywania przypadkowych słów.",
-            "Rozliczenia wypłat – wypłaty można odebrać w wyznaczonym miejscu na warsztacie, po wyzerowaniu godzin przez zarząd.",
-            "Norma godzinowa – każdy mechanik jest zobowiązany do wyrobienia normy godzinowej. Niewyrobienie normy skutkuje degradem lub „lotą”.",
-            "Odmowa obsługi – mechanik może odmówić naprawy osobie wulgarnej lub przeszkadzającej w pracy. Można wpisać na blacklistę lub zgłosić się do administracji z nagraniem.",
-            "Kary za łamanie regulaminu – mechanik, który złamie regulamin, otrzyma za to zasłużoną karę (lota, degrad lub minus) w zależności od decyzji zarządu.",
-            "Posiadanie broni palnej, tazera oraz broni białej – legalną broń palną można posiadać od rangi @🔧・Fachowiec, a tazer lub broń białą od rangi @🔧・Mechanik – z posiadaną licencją.",
-            "Nie wlicza się do tego kajdanek, które można posiadać przy sobie od rangi @🔧・Praktykant (aby uzyskać dostęp do tazera, należy posiadać 2 plusy oraz na swoim tickecie poprosić zarząd o wydanie rangi @⚡・TAZER).",
-            "Maski na warsztacie – klienci nie mają obowiązku ściągania masek. Mechanik nie może mieć założonej maski (z wykluczeniem zarządu).",
-            "Oprowadzanie praktykantów – oprowadzanie możliwe jest od rangi @🔧・Mechanik i nie może trwać dłużej niż 30 min.",
-            "Awans od Starszego Mechanika – od tej rangi awanse przyznawane są wyłącznie decyzją zarządu za całokształt zaangażowania w rozwój frakcji.",
-            "Awansy za plusy – za 3 plusy można awansować maksymalnie do rangi @🔧・Mechanik. Aby awansować na rangę @🔧・Starszy Mechanik potrzebnych jest 6 plusów.",
-            "Odwołania od kar – odwołanie składamy na ticketach z oznaczeniem zarządu bądź słownie na kanale głosowym po niedzielnym spotkaniu.",
-            "Zakaz simpowania – obowiązuje całkowity zakaz adorowania, przesadnego podlizywania się oraz ulegania zarządowi, pracownikom i klientom.",
-            "Limit sprzedaży naprawek – mechanik od rangi @🔧・Młodszy Mechanik nie może sprzedać więcej niż 150 zestawów naprawczych jednej osobie oraz 250 zestawów reparacyjnych.",
-            "Urlopy – urlopy zgłaszacie na swoich ticketach i dodajecie sobie „URLOP” do nicku. Urlop z powodu bana skutkuje „lotą”. Urlop powyżej miesiąca musi być uzgodniony z zarządem.",
-            "Custom plakietki – custom plakietkę można posiadać od rangi @🔧・Starszy Mechanik.",
-            "Zakaz zniżek dla znajomych – nie wolno korzystać ze zniżek pracowniczych dla znajomych.",
-            "Brak wypłaty przy odejściu – w przypadku odejścia lub „loty” nie przysługuje wypłata.",
-            "Zgoda na publikację wizerunku – dołączając do LSC, wyrażasz zgodę na publikację swojego wizerunku na frakcyjnym TikToku.",
-            "Prawo jazdy kat. B – każdy członek LSC musi posiadać prawo jazdy kategorii B.",
-            "Korupcja – osoba przyłapana na korupcji zostanie zgłoszona do odpowiednich służb, które zdecydują o dalszym losie mechanika.",
-            "Zakaz proszenia o plusy – każda próba proszenia o plusa skutkuje minusem (nie dotyczy plusów należnych np. za Fit na luźny piątek czy udział w evencie).",
-            "Zakaz proszenia klientów o tipy oraz klientów/pracowników o pochwały – takie zachowanie również będzie karane minusem.",
-            "KPP – posiadanie adrenaliny i apteczek na służbie jest legalne tylko wtedy, gdy pracownik ma KPP.",
-            "Czerwone zestawy naprawcze z szafy z częściami samochodowymi – całkowity zakaz posiadania zestawów naprawczych znajdujących się w szafce z częściami samochodowymi.",
-            "Zatrzymania DTU – gdy pracownik jest wielokrotnie zatrzymywany przez DTU podczas służby, zarząd może zadecydować o zwolnieniu pracownika.",
-            "Modyfikowanie własnych pojazdów na duty – pracownik może samodzielnie wykonać własne zlecenie, ale nie może samodzielnie wystawić do niego faktury. Musi poprosić innego pracownika o weryfikację i wystawienie faktury. Samodzielne wystawianie faktur jest surowo karane, a zrobienie własnego auta bez faktury = PERM na serwerze.",
-            "Zlecenia od NPC – na takie zlecenia można wyruszyć tylko i wyłącznie za zgodą @🔧・Inżynier i @🔧・ZARZĄD LSC.",
-            "Silniki V6 / V8 / V10 – montowanie silników V10/V8/V6 jest dostępne od rangi @🔧・Mechanik. Każdy pracownik, który chce zamontować sobie silnik, musi poprosić o wykonanie usługi innego mechanika. Samodzielne wykonanie będzie surowo karane, a próba oszustwa lub nieoddanie bonu = PERM na serwerze.",
-            "BONY – każdy bon na V10, opony kuloodporne, fulltune lub -50% fulltune musi być od razu oddany do @🔧・ZARZĄD LSC lub @🔧・Inżynier. Zakaz ich sprzedawania na lewo lub oddawania kolegom – próba oszustwa lub nieoddanie bonów = PERM na serwerze."
+            "Zakaz posiadania nielegalnych przedmiotów. Obowiązuje całkowity zakaz posiadania wszelkich nielegalnych przedmiotów na służbie.",
+            "Ubiór i wyposażenie na służbie. Na terenie warsztatu każdy mechanik zobowiązany jest do noszenia odpowiedniego ubioru, GPS-a, bodycama oraz plakietki z numerem odznaki.",
+            "Degradacja w przypadku młodszego mechanika. Po degradacji z rangi @🔧・Młodszy Mechanik jedyną formą awansu jest odebranie go za 2 plusy.",
+            "Wykonywanie poleceń. Obowiązek stosowania się do poleceń zarządu.",
+            "Naprawy poza służbą. Nie wchodzisz na służbę tylko po to, aby naprawić własny pojazd. Złamanie tego przepisu skutkuje minusem.",
+            "Faktury. Faktura musi być wystawiona po wykonaniu zlecenia bezpośrednio w tym zleceniu. Zakaz wpisywania przypadkowych słów.",
+            "Rozliczenia wypłat. Wypłaty można odebrać w wyznaczonym miejscu na warsztacie, po wyzerowaniu godzin przez zarząd.",
+            "Norma godzinowa. Każdy mechanik jest zobowiązany do wyrobienia normy godzinowej. Niewyrobienie normy skutkuje degradem lub „lotą”.",
+            "Odmowa obsługi. Mechanik może odmówić naprawy osobie wulgarnej lub przeszkadzającej w pracy. Można wpisać na blacklistę lub zgłosić się do administracji z nagraniem.",
+            "Kary za łamanie regulaminu. Mechanik, który złamie regulamin, otrzyma za to zasłużoną karę – może to być lota, degrad lub minus – w zależności od decyzji zarządu.",
+            "Posiadanie broni palnej, tazera oraz broni białej. Legalną broń palną można posiadać od rangi @🔧・Fachowiec, a tazer lub broń białą od rangi @🔧・Mechanik – z posiadaną licencją.",
+            "Nie wlicza się do tego kajdanek które można posiadać przy sobie od rangi @🔧・Praktykant (Aby uzyskać dostęp do tazera, należy posiadać 2 plusy oraz na swoim tickecie poprosić zarząd o wydanie rangi @⚡・TAZER )",
+            "Maski na warsztacie. Klienci nie mają obowiązku ściągania masek. Mechanik nie może mieć założonej maski (z wykluczeniem zarządu).",
+            "Oprowadzanie praktykantów. Oprowadzanie możliwe jest od rangi @🔧・Mechanik które nie może trwać dłużej niż 30min.",
+            "Awans od Starszego Mechanika. Od tej rangi awanse przyznawane są wyłącznie decyzją zarządu za całokształt zaangażowania w rozwój frakcji.",
+            "Awansy za plusy. Za 3 plusy można awansować maksymalnie do rangi @🔧・Mechanik. Aby awansować na rangę @🔧・Starszy Mechanik potrzebnych jest 6 plusów.",
+            "Odwołania od kar. Odwołanie składamy na ticketach z oznaczeniem zarządu bądź słownie na kanale głosowym po niedzielnym spotkaniu.",
+            "Zakaz simpowania. Obowiązuje całkowity zakaz adorowania, przesadnego podlizywania się oraz ulegania zarządowi, pracownikom i klientom.",
+            "Limit sprzedaży naprawek. Mechanik od rangi @🔧・Młodszy Mechanik nie może sprzedać więcej niż 150 zestawów naprawczych jednej osobie oraz 250 zestawów reparacyjnych.",
+            "Urlopy. Urlopy zgłaszacie na swoich ticketach i dodajecie sobie „URLOP” do nicku. Urlop z powodu bana skutkuje „lotą”. Urlop powyżej miesiąca musi być uzgodniony z zarządem.",
+            "Custom plakietki. Custom plakietkę można posiadać od rangi @🔧・Starszy Mechanik",
+            "Zakaz zniżek dla znajomych. Nie wolno korzystać ze zniżek pracowniczych dla znajomych.",
+            "Brak wypłaty przy odejściu. W przypadku odejścia lub „loty” nie przysługuje wypłata.",
+            "Zgoda na publikację wizerunku. Dołączając do LSC, wyrażasz zgodę na publikację swojego wizerunku na frakcyjnym TikToku.",
+            "Prawo jazdy kat. B. Każdy członek LSC musi posiadać prawo jazdy kategorii B.",
+            "Osoba przyłapana na korupcji. Zostanie zgłoszona do odpowiednich służb, które zdecydują o dalszym losie mechanika.",
+            "Zakaz proszenia o plusy. Każda próba proszenia o plusa, będzie skutkować minusem. Nie mówimy tutaj oczywiście o plusach które wam się należą np. Fit na lużny piątek czy udział w evencie",
+            "Zakaz proszenia klientów o tipy oraz klientów/pracowników o pochwały. Takie zachowanie również będzie karane minusem.",
+            "KPP. Posiadanie adrenaliny i apteczek na służbie jest legalne tylko wtedy, gdy pracownik ma KPP",
+            "Czerwone zestawy naprawcze z szafy z częściami samochodowymi. Jest całkowity zakaz posiadania zestawów naprawczych znajdujących się w szafce z częściami samochodowymi.",
+            "Zatrzymania DTU. W sytuacji, gdy pracownik zostaje wielokrotnie zatrzymywany przez DTU podczas służby, zarząd może zadecydować o zwolnieniu pracownika.",
+            "Modyfikowanie własnych pojazdów na duty. Pracownik może samodzielnie wykonać własne zlecenie, jednak nie może samodzielnie wystawić do niego faktury. Pracownik ma obowiązek poprosić innego pracownika o weryfikację zlecenia oraz wystawienie odpowiedniej faktury. Samodzielne wystawianie faktur jest surowo karane. Kara za zrobienia własnego auta bez faktury jest PERM na serwerze.",
+            "Zlecenia od NPC. Na takie zlecenia można wyruszyć tylko i wyłącznie za zgodą @🔧・Inżynier i @🔧・ ZARZĄD LSC.",
+            "Silniki V6 / V8 / V10. Montowanie silników v10/v8/v6 jest dostępne od rangi @🔧・Mechanik. Każdy pracownik, który chce zamontować sobie silnik, ma obowiązek poprosić o wykonanie usługi innego mechanika. Samodzielne wykonanie takiej usługi będzie surowo karane. Próba oszustwa w celu zamontowania darmowego silnika lub nieoddanie bonu będzie skutkowała permanentnym banem na serwerze.",
+            "BONY. Każdy bon na v10, opony kuloodporne, fulltune lub na -50% fulltune muszą od razu być oddawane do @🔧・ ZARZĄD LSC lub do @🔧・Inżynier. Jest karygodny zakaz ich sprzedawania na lewo lub oddawania ich do swoich kolegów. Próba oszustwa w celu zbogacenia się lub nieoddanie bonów będzie skutkowała permanentnym banem na serwerze"
         ];
 
         const STATUSES = [
             ["Status 1", "Wchodzę na służbę!"],
-            ["Status 2", "Przerwa w służbie! (zejście z duty i radia – maks. 15 min)"],
+            ["Status 2", "Przerwa w służbie! (każdy mechanik zobowiązany jest do zejścia z duty i radia) – maks. 15 min."],
             ["Status 3", "Schodzę ze służby!"],
             ["Status 4", "Test na Młodszego Mechanika."],
-            ["Status 5", "Patrol po mieście (od rangi @🔧・Mechanik za pozwoleniem zarządu i inżynierów; min. 8 mechaników na duty)."],
-            ["Status 6", "Zgłoszenia NPC (za pozwoleniem @🔧・ZARZĄD LSC lub @🔧・Inżynier)."],
+            ["Status 5", "Patrol po mieście (możliwy od rangi @🔧・Mechanik jedynie za pozwoleniem zarządu i inżynierów; musi być co najmniej 8 mechaników na duty)"],
+            ["Status 6", "Zgłoszenia NPC (możliwy za pozwoleniem od rangi @🔧・ ZARZĄD LSC lub @🔧・Inżynier )"],
             ["Status 7", "Oprowadzenie nowego pracownika."],
             ["Code 8", "Zbiórka wszystkich mechaników na duty w celu rozdysponowania jednostek."]
         ];
 
         const C8_RULES = [
-            "Tylko zarząd i inżynierowie mogą zwołać kod 8.",
-            "Na Kodzie 8 ustawiamy się w wyznaczonym miejscu.",
-            "Gdy jest kod 8, nikt nie odzywa się bez pozwolenia (chyba że zostaniecie poproszeni o głos).",
-            "Wzywani mechanicy na kod są tylko wtedy, gdy jest ważna sprawa albo trzeba rozdzielić jednostki.",
-            "Gdy jest C-8, możecie zostać przeszukani przez inżynierów albo zarząd.",
-            "Jeśli zostanie coś znalezione nielegalnego przy przeszukaniu, zostanie to odebrane i dostaniesz za to minusa (nie w każdym przypadku).",
-            "Jeśli zaczniesz przeszkadzać i po upomnieniu dalej będziesz to robić, dostaniesz MINUSA.",
-            "Code 8 służy też do sprawdzenia obecności i aktywności mechaników na LSC."
+            "Tylko zarząd i inżynierowie mogą zwołać kod 8",
+            "Na Kodzie 8 ustawiamy się w wyznaczonym miejscu",
+            "Gdy jest kod 8, nikt nie odzywa się bez pozwolenia (chyba że zostaniecie poproszeni o głos)",
+            "Wzywani mechanicy na kod są tylko wtedy kiedy jest albo ważna sprawa albo gdy trzeba rozdzielić jednostki",
+            "Gdy jest C-8 możecie zostać przeszukani przez inżynierów albo zarząd",
+            "Jeśli zostanie coś znalezione nielegalnego przy przeszukaniu zostanie to ci odebrane i dostaniesz za to minusa (nie w każdym przypadku)",
+            "Jeśli zaczniesz przeszkadzać i po upomnieniu dalej będziesz to robić dostaniesz MINUSA",
+            "Jest też po to by sprawdzić obecność i aktywność mechaników na LSC"
         ];
 
         const BAZAREK = [
-            ["Usunięcie minusa", "2 plusy"],
-            ["Awans na @🔧・Mechanik", "3 plusy"],
-            ["Awans na @🔧・Starszy Mechanik", "6 plusów"],
-            ["Koło fortuny z awansem (10% szans) od @🔧・Młodszy Mechanik do @🔧・Fachowiec", "10 plusów"],
-            ["7 zdrapek", "1 plus"],
-            ["Dostęp do tazera (od rangi @🔧・Mechanik)", "2 plusy"],
-            ["Custom fit na 3 dni (do akceptacji przez @🔧・ZARZĄD LSC)", "2 plusy"],
-            ["Wkłady do tazera (10 szt.)", "1 plus"],
-            ["Skok bez spadochronu z wybraną osobą z zarządu", "3 plusy"],
-            ["Przekopa od zarządu", "3 plusy"],
-            ["500k $", "3 plusy"],
-            ["750k $", "4 plusy"],
-            ["Wspólna fotka na Instapic z zarządem", "2 plusy"],
-            ["Podpis Steam od wybranej osoby z zarządu", "15 plusów"]
+            ["Usunięcie minusa", "Cena: 2 plusy"],
+            ["Awans na @🔧・Mechanik", "Cena: 3 plusy"],
+            ["Awans na @🔧・Starszy Mechanik", "Cena: 6 plusów"],
+            ["Koło fortuny z awansem (szansa 10%) od rangi @🔧・Młodszy Mechanik do rangi @🔧・Fachowiec", "Cena: 10 plusów"],
+            ["7 zdrapek", "Cena: 1 plus"],
+            ["Dostęp do tazera (od rangi @🔧・Mechanik)", "Cena: 2 plusy"],
+            ["Custom fit na 3 dni (do zaakceptowania przez @🔧・ ZARZĄD LSC)", "Cena: 2 plusy"],
+            ["Wkłady do tazera (10 szt.)", "Cena: 1 plus"],
+            ["Skok bez spadochronu z wybraną osobą z zarządu", "Cena: 3 plusy"],
+            ["Przekopa od zarządu", "Cena: 3 plusy"],
+            ["500k $", "Cena: 3 plusy"],
+            ["750k $", "Cena: 4 plusy"],
+            ["Wspólna fotka na Instapic z zarządem", "Cena: 2 plusy"],
+            ["Podpis Steam od wybranej osoby z zarządu", "Cena: 15 plusów"]
         ];
 
+        let currentView = 'home';
+        let currentLearnSub = 'rules';
+        let searchTimer = null;
+
         document.addEventListener('DOMContentLoaded', () => {
-            renderStaticLists();
-            initScrollProgress();
-            initRevealObserver();
-            initSearch();
-            syncSupabaseFeed();
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    const curtain = document.getElementById('intro-curtain');
+                    if (curtain) curtain.classList.add('done');
+                }, 120);
+            });
+
+            renderData();
+            switchLearnSub('rules');
+            setView('home');
+            loadAnnouncements();
+
+            const sInput = document.getElementById('quick-search');
+            sInput.addEventListener('input', () => {
+                document.getElementById('clear-q').classList.toggle('hidden', !sInput.value.trim());
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(applyFilter, 80);
+            }, { passive: true });
         });
 
-        function initScrollProgress() {
-            const bar = document.getElementById('scroll-progress');
-            if (!bar) return;
-            let ticking = false;
-
-            const update = () => {
-                ticking = false;
-                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-                const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
-                bar.style.transform = `scaleX(${ratio})`;
-            };
-
-            window.addEventListener('scroll', () => {
-                if (!ticking) {
-                    ticking = true;
-                    requestAnimationFrame(update);
-                }
-            }, { passive: true });
+        function setView(viewName) {
+            currentView = viewName;
+            document.querySelectorAll('.view-panel').forEach(el => {
+                el.classList.toggle('hidden', el.id !== `view-${viewName}`);
+            });
+            document.querySelectorAll('.view-tab').forEach(btn => {
+                const active = btn.dataset.view === viewName;
+                btn.className = `view-tab px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap transition ${
+                    active ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-rp-950 text-slate-300 border border-rp-border hover:text-white'
+                }`;
+            });
+            applyFilter();
         }
 
-        function initRevealObserver() {
-            const items = document.querySelectorAll('.reveal-item');
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-                items.forEach(el => el.classList.add('is-visible'));
+        function switchLearnSub(sub) {
+            currentLearnSub = sub;
+            ['rules', 'statuses', 'procedures'].forEach(key => {
+                document.getElementById(`learn-${key}`).classList.toggle('hidden', key !== sub);
+                const btn = document.getElementById(`lsub-${key}`);
+                const active = key === sub;
+                btn.className = `lsub-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
+                    active ? 'bg-sky-400 text-slate-950' : 'bg-rp-900 text-slate-300 border border-rp-border hover:text-white'
+                }`;
+            });
+            applyFilter();
+        }
+
+        function renderData() {
+            const rFrag = document.createDocumentFragment();
+            RULES.forEach((txt, i) => {
+                const d = document.createElement('div');
+                d.className = 'lsc-card filter-item rounded-xl p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed wrap-any';
+                const n = document.createElement('span');
+                n.className = 'font-mono font-bold text-amber-300 mr-1.5';
+                n.textContent = `${i + 1}.`;
+                d.append(n, document.createTextNode(txt));
+                rFrag.appendChild(d);
+            });
+            document.getElementById('rules-grid').replaceChildren(rFrag);
+
+            const sFrag = document.createDocumentFragment();
+            STATUSES.forEach(([code, desc]) => {
+                const d = document.createElement('div');
+                d.className = 'lsc-card filter-item rounded-xl p-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 wrap-any';
+                const c = document.createElement('span');
+                c.className = 'font-mono font-bold text-emerald-300 flex-shrink-0';
+                c.textContent = code;
+                const t = document.createElement('span');
+                t.textContent = desc;
+                d.append(c, t);
+                sFrag.appendChild(d);
+            });
+            document.getElementById('statuses-list').replaceChildren(sFrag);
+
+            const cFrag = document.createDocumentFragment();
+            C8_RULES.forEach(line => {
+                const li = document.createElement('li');
+                li.className = 'lsc-card filter-item rounded-xl p-3 wrap-any';
+                li.textContent = line;
+                cFrag.appendChild(li);
+            });
+            document.getElementById('c8-list').replaceChildren(cFrag);
+
+            const bFrag = document.createDocumentFragment();
+            BAZAREK.forEach(([name, price]) => {
+                const d = document.createElement('div');
+                d.className = 'lsc-card filter-item rounded-xl p-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm';
+                const l = document.createElement('span');
+                l.className = 'text-slate-200 wrap-any';
+                l.textContent = name;
+                const r = document.createElement('span');
+                r.className = 'font-mono font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 rounded-lg flex-shrink-0';
+                r.textContent = price;
+                d.append(l, r);
+                bFrag.appendChild(d);
+            });
+            document.getElementById('bazarek-grid').replaceChildren(bFrag);
+        }
+
+        function clearSearch() {
+            document.getElementById('quick-search').value = '';
+            document.getElementById('clear-q').classList.add('hidden');
+            applyFilter();
+        }
+
+        function applyFilter() {
+            const q = document.getElementById('quick-search').value.trim().toLowerCase();
+            const activeSection = document.getElementById(`view-${currentView}`);
+            if (!activeSection) return;
+
+            const items = activeSection.querySelectorAll('.filter-item');
+            if (!items.length) {
+                document.getElementById('no-filter-results').classList.add('hidden');
                 return;
             }
 
-            const io = new IntersectionObserver((entries) => {
-                for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        io.unobserve(entry.target);
-                    }
-                }
-            }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-
-            items.forEach(el => io.observe(el));
+            let visible = 0;
+            items.forEach(el => {
+                const ok = !q || el.textContent.toLowerCase().includes(q);
+                el.classList.toggle('hidden', !ok);
+                if (ok) visible++;
+            });
+            document.getElementById('no-filter-results').classList.toggle('hidden', visible > 0);
         }
 
-        function renderStaticLists() {
-            const rulesFrag = document.createDocumentFragment();
-            RULES.forEach((r, i) => {
-                const div = document.createElement('div');
-                div.className = 'lsc-card rounded-xl p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed searchable-card wrap-any';
-                const num = document.createElement('span');
-                num.className = 'font-mono font-bold text-amber-300 mr-1.5';
-                num.textContent = `${i + 1}.`;
-                div.append(num, document.createTextNode(r));
-                rulesFrag.appendChild(div);
-            });
-            document.getElementById('rules-grid').replaceChildren(rulesFrag);
-
-            const stFrag = document.createDocumentFragment();
-            STATUSES.forEach(([code, desc]) => {
-                const div = document.createElement('div');
-                div.className = 'lsc-card rounded-xl p-3 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 searchable-card wrap-any';
-                const cEl = document.createElement('span');
-                cEl.className = 'font-mono font-bold text-emerald-300 flex-shrink-0';
-                cEl.textContent = code;
-                const dEl = document.createElement('span');
-                dEl.className = 'text-slate-200';
-                dEl.textContent = desc;
-                div.append(cEl, dEl);
-                stFrag.appendChild(div);
-            });
-            document.getElementById('statuses-list').replaceChildren(stFrag);
-
-            const c8Frag = document.createDocumentFragment();
-            C8_RULES.forEach((line) => {
-                const li = document.createElement('li');
-                li.className = 'lsc-card rounded-xl p-3 searchable-card wrap-any';
-                li.textContent = line;
-                c8Frag.appendChild(li);
-            });
-            document.getElementById('c8-list').replaceChildren(c8Frag);
-
-            const bazFrag = document.createDocumentFragment();
-            BAZAREK.forEach(([item, price]) => {
-                const div = document.createElement('div');
-                div.className = 'lsc-card rounded-xl p-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm searchable-card';
-                const left = document.createElement('span');
-                left.className = 'text-slate-200 wrap-any';
-                left.textContent = item;
-                const right = document.createElement('span');
-                right.className = 'font-mono font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 rounded-lg flex-shrink-0';
-                right.textContent = price;
-                div.append(left, right);
-                bazFrag.appendChild(div);
-            });
-            document.getElementById('bazarek-grid').replaceChildren(bazFrag);
-        }
-
-        function initSearch() {
-            const input = document.getElementById('hub-search');
-            const clearBtn = document.getElementById('clear-search');
-            let timer = null;
-
-            input.addEventListener('input', () => {
-                clearBtn.classList.toggle('hidden', !input.value.trim());
-                clearTimeout(timer);
-                timer = setTimeout(() => applySearch(input.value.trim().toLowerCase()), 80);
-            }, { passive: true });
-        }
-
-        function clearHubSearch() {
-            const input = document.getElementById('hub-search');
-            input.value = '';
-            document.getElementById('clear-search').classList.add('hidden');
-            applySearch('');
-        }
-
-        function applySearch(q) {
-            const cards = document.querySelectorAll('.searchable-card');
-            const sections = document.querySelectorAll('.searchable-section');
-            let anyVisible = false;
-
-            cards.forEach(card => {
-                const match = !q || card.textContent.toLowerCase().includes(q);
-                card.classList.toggle('hidden', !match);
-                if (match) anyVisible = true;
-            });
-
-            sections.forEach(sec => {
-                const secCards = sec.querySelectorAll('.searchable-card');
-                if (!secCards.length) return;
-                const hasVisible = Array.from(secCards).some(c => !c.classList.contains('hidden'));
-                sec.classList.toggle('hidden', !hasVisible);
-                if (hasVisible) sec.classList.add('is-visible');
-            });
-
-            document.getElementById('empty-search-state').classList.toggle('hidden', anyVisible);
-        }
-
-        async function syncSupabaseFeed() {
-            const pill = document.getElementById('db-status-pill');
-            const icon = document.getElementById('sync-icon');
-            const box = document.getElementById('supabase-announcements');
-            icon.classList.add('fa-spin');
-
+        async function loadAnnouncements() {
+            const statusEl = document.getElementById('db-status');
+            const listEl = document.getElementById('announcements-list');
             try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements?order=created_at.desc&limit=6`, {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements?order=created_at.desc&limit=15`, {
                     headers: { 'apikey': SUPABASE_KEY }
                 });
-                if (res.ok) {
-                    const rows = await res.json();
-                    pill.textContent = `Supabase połączone (${rows.length})`;
-                    pill.className = 'font-mono text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300';
-
-                    if (rows.length) {
-                        box.classList.remove('hidden');
-                        box.innerHTML = rows.map(r => `
-                            <article class="lsc-card rounded-xl p-4 border-amber-400/35 space-y-1">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-bold text-sm text-amber-300">${escapeHtml(r.title || 'Komunikat zarządu')}</span>
-                                    <span class="font-mono text-[11px] text-slate-400">${r.created_at ? new Date(r.created_at).toLocaleDateString('pl-PL') : ''}</span>
-                                </div>
-                                <p class="text-xs sm:text-sm text-slate-200 whitespace-pre-line wrap-any">${escapeHtml(r.content || '')}</p>
-                            </article>
-                        `).join('');
-                    } else {
-                        box.classList.add('hidden');
-                    }
-                } else {
-                    pill.textContent = 'Supabase aktywne';
-                    pill.className = 'font-mono text-[11px] px-2.5 py-1 rounded-lg bg-rp-900 border border-rp-border text-slate-300';
+                if (!res.ok) {
+                    statusEl.textContent = 'Supabase aktywne';
+                    listEl.innerHTML = `<div class="lsc-card rounded-xl p-4 text-xs text-slate-400">Brak wpisów lub tabela ogłoszeń nie ma jeszcze rekordów.</div>`;
+                    return;
                 }
+                const rows = await res.json();
+                statusEl.textContent = `Supabase • ${rows.length} ogłoszeń`;
+                if (!rows.length) {
+                    listEl.innerHTML = `<div class="lsc-card rounded-xl p-4 text-xs text-slate-400">Brak ogłoszeń od zarządu.</div>`;
+                    return;
+                }
+                listEl.innerHTML = rows.map(r => `
+                    <article class="lsc-card filter-item rounded-xl p-4 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-sm text-amber-300">${esc(r.title || 'Ogłoszenie zarządu')}</span>
+                            <span class="font-mono text-[11px] text-slate-400">${r.created_at ? new Date(r.created_at).toLocaleString('pl-PL') : ''}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 whitespace-pre-line wrap-any">${esc(r.content || '')}</p>
+                    </article>
+                `).join('');
             } catch {
-                pill.textContent = 'Tryb offline / gotowe';
-            } finally {
-                icon.classList.remove('fa-spin');
+                statusEl.textContent = 'Błąd połączenia z bazą';
             }
         }
 
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
+        function esc(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
     </script>
 </body>
