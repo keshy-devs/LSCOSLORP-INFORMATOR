@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>LSC • Ankieta Mechaników | Oslo RP</title>
+    <title>LSC • Hub Informacyjny i Baza Wiedzy | Oslo RP</title>
 
-    <meta property="og:title" content="LSC • Ankieta Mechaników">
-    <meta property="og:description" content="Zgłoszenia, pomysły i propozycje mechaników Los Santos Customs dla zarządu.">
+    <meta property="og:title" content="LSC • Hub Informacyjny i Baza Wiedzy">
+    <meta property="og:description" content="Regulamin, statusy, C8, zasady raportów i zniżek, bazarek plusów oraz pełny cennik Los Santos Customs.">
     <meta property="og:image" content="https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/logolsc.png">
     <meta name="theme-color" content="#070a12">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
@@ -31,10 +32,6 @@
                             850: '#131c31',
                             800: '#1a2642',
                             border: '#27385c'
-                        },
-                        discord: {
-                            DEFAULT: '#5865F2',
-                            hover: '#4752C4'
                         }
                     }
                 }
@@ -42,117 +39,42 @@
         }
     </script>
     <style>
+        html { scroll-behavior: smooth; }
         body {
             background-color: #070a12;
             color: #f8fafc;
             background-image:
-                radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.12), transparent 50%),
+                radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12), transparent 50%),
+                radial-gradient(circle at 85% 15%, rgba(225, 29, 72, 0.08), transparent 45%),
                 linear-gradient(180deg, #070a12 0%, #0b101d 100%);
             overflow-x: hidden;
         }
-
-        #snow-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 40;
-            contain: strict;
-            will-change: transform;
-        }
-
-        .holiday-wire {
-            position: relative;
-            width: 100%;
-            height: 26px;
-            display: flex;
-            justify-content: space-around;
-            align-items: flex-start;
-            background: #05070d;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-            z-index: 60;
-        }
-
-        .bulb {
-            position: relative;
-            width: 9px;
-            height: 14px;
-            border-radius: 50%;
-            margin-top: 6px;
-            animation: pulseGlow 3.2s infinite ease-in-out alternate;
-        }
-        .bulb::before {
-            content: '';
-            position: absolute;
-            top: -4px;
-            left: 2px;
-            width: 5px;
-            height: 4px;
-            background: #334155;
-            border-radius: 1px;
-        }
-        .b-gold { background: #fbbf24; animation-delay: 0s; }
-        .b-red { background: #f43f5e; animation-delay: 0.8s; }
-        .b-green { background: #34d399; animation-delay: 1.6s; }
-        .b-ice { background: #38bdf8; animation-delay: 2.4s; }
-
-        @keyframes pulseGlow {
-            0% { opacity: 0.45; }
-            100% { opacity: 1; }
-        }
-
         .rp-box {
             background-color: #0d1322;
             border: 1px solid #27385c;
         }
-
-        .festive-card {
-            background: linear-gradient(180deg, #10182b 0%, #0c1220 100%);
-            border: 1px solid #2c3f66;
-        }
-
-        .festive-ribbon {
-            height: 3px;
-            background: linear-gradient(90deg, #f43f5e 0%, #fbbf24 35%, #34d399 70%, #38bdf8 100%);
-        }
-
-        .hover-glass {
-            transition: background-color 0.12s ease, border-color 0.12s ease;
-        }
-        .hover-glass:hover {
-            border-color: rgba(255, 255, 255, 0.32);
-        }
-
         .slant-title {
             font-style: italic;
             letter-spacing: 0.03em;
         }
-
         .wrap-any {
             overflow-wrap: anywhere;
             word-break: break-word;
         }
-
-        .fade-in { animation: fadeIn 0.14s ease-out forwards; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(3px); }
-            to { opacity: 1; transform: translateY(0); }
+        mark.lsc-hit {
+            background: rgba(251, 191, 36, 0.25);
+            color: #fde68a;
+            padding: 0 3px;
+            border-radius: 4px;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
 
-    <!-- ŚNIEG -->
-    <canvas id="snow-canvas"></canvas>
-
-    <!-- LAMPKI ŚWIĄTECZNE -->
-    <div id="lights-strip" class="holiday-wire" aria-hidden="true"></div>
-
     <!-- NAGŁÓWEK -->
-    <header class="sticky top-0 z-50 bg-rp-950/95 border-b border-rp-border">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
+    <header class="sticky top-0 z-50 bg-rp-950/95 backdrop-blur-sm border-b border-rp-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl border border-amber-400/50 bg-rp-900 overflow-hidden flex items-center justify-center flex-shrink-0">
                     <img src="logolsc.png" alt="Logo LSC" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
                     <i class="fa-solid fa-wrench text-amber-400 text-lg hidden"></i>
@@ -160,732 +82,540 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <span class="font-display slant-title font-bold text-lg sm:text-xl text-white uppercase truncate">LOS SANTOS CUSTOMS</span>
-                        <span class="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35">
-                            <i class="fa-regular fa-snowflake"></i> ZIMA
+                        <span class="hidden sm:inline-flex font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">
+                            HUB WIEDZY
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400 truncate">Strefa mechaników • ankieta i propozycje dla zarządu</p>
+                    <p class="text-xs text-slate-400 truncate">Regulamin • Statusy i C8 • Cennik • Bazarek • Zasady</p>
                 </div>
-            </div>
+            </a>
 
-            <div class="flex items-center gap-2.5 flex-shrink-0">
-                <a href="zarzad.html" class="hover-glass px-3.5 py-2 rounded-xl bg-rp-850 border border-rp-border text-xs font-bold text-slate-100 flex items-center gap-2">
-                    <i class="fa-solid fa-crown text-amber-400"></i>
-                    <span>Panel Zarządu</span>
+            <div class="flex items-center gap-2 flex-wrap">
+                <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 transition text-xs font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-calculator"></i>
+                    <span>Kalkulator Faktur</span>
                 </a>
+                <a href="zarzad.html" class="px-3.5 py-2 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border text-xs font-bold text-slate-100 transition flex items-center gap-2">
+                    <i class="fa-solid fa-crown text-amber-400"></i>
+                    <span>Zarząd</span>
+                </a>
+            </div>
+        </div>
 
-                <div id="header-worker" class="hidden items-center gap-2.5 bg-rp-850 border border-rp-border pl-2 pr-3 py-1 rounded-xl">
-                    <img id="nav-avatar" src="" alt="" class="w-8 h-8 rounded-lg object-cover border border-white/15">
-                    <div class="leading-tight">
-                        <div class="flex items-center gap-1">
-                            <span id="nav-badge" class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">[00]</span>
-                            <span id="nav-name" class="text-xs font-semibold text-white truncate max-w-[120px]">Mechanik</span>
-                        </div>
-                        <button type="button" onclick="logoutDiscord()" class="text-[10px] text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                            Wyloguj
-                        </button>
-                    </div>
+        <!-- NAWIGACJA SEKCJI + WYSZUKIWARKA -->
+        <div class="bg-rp-900/95 border-t border-rp-border/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 text-xs font-bold">
+                    <a href="#sec-ogloszenia" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Ogłoszenia i zasady</a>
+                    <a href="#sec-regulamin" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Regulamin (1–42)</a>
+                    <a href="#sec-statusy" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Statusy i C8</a>
+                    <a href="#sec-cennik" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Cennik i zniżki</a>
+                    <a href="#sec-bazarek" class="px-3 py-1.5 rounded-lg bg-rp-950 border border-rp-border text-slate-200 hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap transition">Bazarek plusów</a>
+                </nav>
+
+                <div class="relative w-full lg:w-80 flex-shrink-0">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="search" id="hub-search" placeholder="Szukaj w regulaminie, cenniku, bazarku..." class="w-full bg-rp-950 border border-rp-border rounded-xl pl-9 pr-8 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    <button type="button" id="clear-search" onclick="clearHubSearch()" class="hidden text-slate-400 hover:text-white text-xs absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer" title="Wyczyść">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- GŁÓWNA TREŚĆ -->
-    <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full min-w-0">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-8 flex-grow w-full min-w-0">
 
-        <!-- EKRAN LOGOWANIA Z LOGO LSC -->
-        <section id="auth-screen" class="fade-in max-w-lg mx-auto my-8 sm:my-12">
-            <div class="festive-card rounded-3xl overflow-hidden">
-                <div class="festive-ribbon"></div>
-
-                <div class="px-6 py-3.5 bg-rp-850/90 border-b border-rp-border flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                        <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-200">WERYFIKACJA • LOS SANTOS CUSTOMS</span>
+        <!-- HERO + SZYBKIE KARTY -->
+        <section class="rp-box rounded-2xl p-6 sm:p-7 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-rp-border pb-5">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>OSLO RP • BAZA WIEDZY MECHANIKA</span>
                     </div>
-                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">
-                        ❄️ OSLO RP
-                    </span>
+                    <h1 class="font-display slant-title text-2xl sm:text-3xl font-bold text-white uppercase">
+                        Centrum Informacyjne Los Santos Customs
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
+                        Wszystkie kluczowe zasady służby, kody statusów i C8, rozliczenia raportów, rabaty oraz aktualny cennik w jednym miejscu.
+                    </p>
                 </div>
 
-                <div class="p-7 sm:p-9 text-center">
-                    <div class="relative w-24 h-24 mx-auto mb-6">
-                        <div class="w-24 h-24 rounded-2xl bg-rp-950 border-2 border-amber-400/50 overflow-hidden flex items-center justify-center">
-                            <img src="logolsc.png" alt="Los Santos Customs" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
-                            <i class="fa-solid fa-wrench text-amber-400 text-3xl hidden"></i>
-                        </div>
-                        <span class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-discord text-white flex items-center justify-center text-sm border-2 border-rp-900">
-                            <i class="fa-brands fa-discord"></i>
-                        </span>
-                    </div>
-
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider mb-3">
-                        <i class="fa-regular fa-snowflake"></i>
-                        <span>Edycja Zimowa • Strefa Pracowników</span>
-                    </div>
-
-                    <h1 class="font-display slant-title text-2xl sm:text-3xl font-bold text-white uppercase mb-2">
-                        Ankieta Mechaników LSC
-                    </h1>
-                    <p class="text-sm text-slate-300 leading-relaxed mb-6">
-                        Potwierdź swoje konto na serwerze Discord, aby przejść do panelu propozycji i zmian.
-                    </p>
-
-                    <div class="bg-rp-950 border border-amber-400/35 rounded-2xl p-4 mb-6 text-left flex items-center gap-3.5">
-                        <div class="w-11 h-11 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300 flex-shrink-0">
-                            <i class="fa-solid fa-shield-halved text-lg"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Uprawnienia</div>
-                            <div class="text-xs sm:text-sm text-slate-100 font-semibold mt-0.5">
-                                Wymagana rola <strong class="text-amber-300">LOS SANTOS CUSTOMS</strong>, aby zalogować się do strony
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="auth-error" class="hidden mb-5 bg-rose-950/90 border border-rose-500/45 rounded-2xl p-4 text-left text-xs text-rose-200">
-                        <strong class="block text-rose-300 mb-1 flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-exclamation"></i>
-                            <span>Brak dostępu</span>
-                        </strong>
-                        <span id="auth-error-msg"></span>
-                    </div>
-
-                    <div id="auth-spinner" class="hidden py-4 text-xs text-amber-300 font-medium">
-                        <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie uprawnień na Discordzie...
-                    </div>
-
-                    <button type="button" id="btn-discord-auth" onclick="startDiscordAuth()" class="hover-glass w-full py-4 px-6 rounded-2xl bg-discord hover:bg-discord-hover text-white font-display slant-title font-bold text-base uppercase tracking-wider flex items-center justify-center gap-3 cursor-pointer">
-                        <i class="fa-brands fa-discord text-xl"></i>
-                        <span>Autoryzuj przez Discord</span>
+                <div class="flex flex-wrap gap-2.5 flex-shrink-0">
+                    <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-rp-850 hover:bg-rp-800 border border-amber-400/40 text-xs font-bold text-amber-300 transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Kalkulator zlecenia</span>
+                    </a>
+                    <button type="button" onclick="syncSupabaseFeed()" class="px-4 py-2.5 rounded-xl bg-rp-850 hover:bg-rp-800 border border-rp-border text-xs font-bold text-slate-200 transition cursor-pointer flex items-center gap-2">
+                        <i id="sync-icon" class="fa-solid fa-rotate"></i>
+                        <span>Sprawdź bazę Supabase</span>
                     </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-rp-950 border border-rose-500/35 rounded-xl p-4 space-y-1.5">
+                    <div class="text-[11px] font-mono uppercase font-bold text-rose-300">Raporty i „suma all”</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">Po każdej służbie uzupełnij raport + tygodniową <strong>„sumę all”</strong> (resetuje się co tydzień). Brak raportu lub sumy all = brak wypłaty / lota.</p>
+                </div>
+                <div class="bg-rp-950 border border-amber-400/35 rounded-xl p-4 space-y-1.5">
+                    <div class="text-[11px] font-mono uppercase font-bold text-amber-300">Własne auto i faktury</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">Własnego zlecenia lub silnika V6/V8/V10 nie rozliczasz sam – musi to zweryfikować inny pracownik. Zrobienie własnego auta bez faktury = <strong>PERM</strong>.</p>
+                </div>
+                <div class="bg-rp-950 border border-sky-400/35 rounded-xl p-4 space-y-1.5">
+                    <div class="text-[11px] font-mono uppercase font-bold text-sky-300">Zniżki i bony</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">Przy frakcji + firmie bierzesz <strong>największą</strong> zniżkę. Zniżek nie łączysz z bonami; FT i wizualki liczysz osobno i łączysz w jedną fakturę.</p>
+                </div>
+                <div class="bg-rp-950 border border-emerald-400/35 rounded-xl p-4 space-y-1.5">
+                    <div class="text-[11px] font-mono uppercase font-bold text-emerald-300">Urlopy i tazer</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">Urlop zgłaszasz komendą <code class="text-amber-300">/urlop</code> na kanale urlopy + dopisek <code class="text-amber-300">URLOP</code>. Tazer: od rangi Mechanik za 2 plusy (<code class="text-amber-300">!tazer</code>) + licencja.</p>
                 </div>
             </div>
         </section>
 
-        <!-- PANEL ROBOCZY MECHANIKA -->
-        <div id="workspace-screen" class="hidden fade-in space-y-5 min-w-0">
+        <!-- 1. OGŁOSZENIA, RAPORTY, BONY, FULLTUNE, URLOPY -->
+        <section id="sec-ogloszenia" class="space-y-4 searchable-section">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase flex items-center gap-2.5">
+                    <i class="fa-solid fa-bullhorn text-amber-400"></i>
+                    <span>Komunikaty, raporty, FullTune i procedury</span>
+                </h2>
+                <span id="db-status-pill" class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-rp-900 border border-rp-border text-slate-400">
+                    Supabase gotowe
+                </span>
+            </div>
 
-            <!-- Pasek mechanika + podgląd wysłanych -->
-            <div class="rp-box rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3.5 min-w-0">
-                    <div class="w-12 h-12 rounded-xl bg-rose-600/25 border border-rose-500/40 flex items-center justify-center font-mono font-bold text-sm text-rose-200 flex-shrink-0">
-                        <span id="card-badge">#00</span>
-                    </div>
-                    <div class="min-w-0">
-                        <div id="card-fullname" class="font-display slant-title font-bold text-lg sm:text-xl text-white uppercase truncate">Imię Nazwisko</div>
-                        <div class="text-xs text-emerald-300 flex items-center gap-1.5 mt-0.5">
-                            <i class="fa-solid fa-circle-check text-[11px]"></i>
-                            <span>Rola LOS SANTOS CUSTOMS zweryfikowana</span>
-                        </div>
-                    </div>
+            <!-- Dynamiczne wpisy z Supabase (jeśli utworzysz tabelę lsc_hub_announcements) -->
+            <div id="supabase-announcements" class="hidden space-y-3"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Raporty i Urlopy -->
+                <div class="rp-box rounded-2xl p-5 space-y-4 searchable-card">
+                    <h3 class="font-display font-bold text-base uppercase text-amber-300 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check"></i> Raporty, wypłaty i urlopy
+                    </h3>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        <li class="bg-rp-950 border border-rp-border/80 rounded-xl p-3">
+                            <strong>Obowiązek raportu:</strong> Raport jest wizytówką pracy i podstawą do rozliczeń. Po każdej zakończonej służbie należy go uzupełnić. <span class="text-rose-300 font-semibold">Brak raportu = brak wypłaty / lota.</span>
+                        </li>
+                        <li class="bg-rp-950 border border-rp-border/80 rounded-xl p-3">
+                            <strong>„Suma all”:</strong> Suma wszystkich przepracowanych godzin z całego tygodnia – wpisanie jest obowiązkowe (<span class="text-rose-300 font-semibold">brak sumy all = brak wypłaty</span>). Na początku nowego tygodnia resetuje się i należy ją aktualizować na bieżąco.
+                        </li>
+                        <li class="bg-rp-950 border border-rp-border/80 rounded-xl p-3">
+                            <strong>Urlopy (<code class="text-amber-300">/urlop</code>):</strong> Użyj komendy <code class="text-amber-300">/urlop</code> na kanale <code class="text-slate-300">│〔🏝️〕・urlopy</code>, aby sprawdzić zasady wypisania, warunki ważności i wymogi zarządu. Dodaj <code class="text-amber-300">URLOP</code> do nicku. Urlop z powodu bana skutkuje „lotą”, a urlop powyżej miesiąca wymaga uzgodnienia z zarządem.
+                        </li>
+                        <li class="bg-rp-950 border border-rp-border/80 rounded-xl p-3">
+                            <strong>Tazer:</strong> Od rangi <code class="text-amber-300">@🔧・Mechanik</code> dostępny w <code class="text-slate-300">│〔💰〕・bazarek-plusów</code> za <strong>2 plusy</strong>. Na tickecie użyj komendy <code class="text-amber-300">!tazer</code> oraz pamiętaj o wymaganej licencji na broń.
+                        </li>
+                    </ul>
                 </div>
 
-                <div class="flex items-center gap-2 flex-shrink-0">
-                    <button type="button" id="tab-btn-form" onclick="switchTab('form')" class="hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rose-600 text-white cursor-pointer">
-                        <i class="fa-solid fa-pen mr-1.5"></i> Ankieta
-                    </button>
-                    <button type="button" id="tab-btn-mine" onclick="switchTab('mine')" class="hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rp-850 text-slate-200 border border-rp-border cursor-pointer">
-                        <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Wysłane (<span id="my-count">0</span>)
-                    </button>
+                <!-- Co wchodzi w skład FullTune + Zasady łączenia zniżek i bonów -->
+                <div class="rp-box rounded-2xl p-5 space-y-4 searchable-card">
+                    <h3 class="font-display font-bold text-base uppercase text-sky-300 flex items-center gap-2">
+                        <i class="fa-solid fa-gears"></i> Skład FullTune, zniżki i bony
+                    </h3>
+                    <div class="bg-rp-950 border border-rp-border/80 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-slate-200">
+                        <div class="font-bold text-white flex items-center justify-between">
+                            <span>🛠️ Co wchodzi w skład FullTune</span>
+                            <span class="font-mono text-[11px] text-slate-400">LscAPL.</span>
+                        </div>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1">
+                            <li><strong>Silnik</strong>, <strong>Hamulce</strong>, <strong>Skrzynia biegów</strong>, <strong>Turbo</strong></li>
+                            <li><strong>Wszystko z kategorii modyfikacje wizualne</strong></li>
+                            <li><strong>Zawieszenie</strong> – <em>zawsze pytaj klienta, czy na pewno chce zmienić zawieszenie, bo może zmienić osiągi auta.</em></li>
+                        </ul>
+                    </div>
+
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        <li class="bg-rp-950 border border-rp-border/80 rounded-xl p-3">
+                            <strong>Zniżki frakcja + firma:</strong> Jeśli klient pracuje jednocześnie we frakcji i firmie i oba te joby mają u nas zniżki, zawsze bierzesz <strong>największą</strong>.
+                        </li>
+                        <li class="bg-rp-950 border border-rp-border/80 rounded-xl p-3">
+                            <strong>Bony i rozdzielanie:</strong> Nie łączymy zniżek z frakcji i firm z bonami. Jeśli klient ma bon na FT (100% lub 50%) i robi dodatkowo wizualki, liczysz je osobno, a potem łączysz obie kwoty w jedną fakturę.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. REGULAMIN FRAKCJI (PUNKTY 1–42) -->
+        <section id="sec-regulamin" class="rp-box rounded-2xl p-5 sm:p-6 space-y-4 searchable-section">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
+                <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase flex items-center gap-2.5">
+                    <i class="fa-solid fa-scale-balanced text-rose-400"></i>
+                    <span>Regulamin Los Santos Customs</span>
+                </h2>
+                <span class="font-mono text-xs text-slate-400">Zasady służby, awansów i kar</span>
+            </div>
+
+            <div id="rules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- 3. STATUSY I KOD 8 (C8) -->
+        <section id="sec-statusy" class="grid grid-cols-1 lg:grid-cols-2 gap-5 searchable-section">
+            <div class="rp-box rounded-2xl p-5 space-y-3.5 searchable-card">
+                <h2 class="font-display slant-title text-xl font-bold text-white uppercase flex items-center gap-2">
+                    <i class="fa-solid fa-radio text-emerald-400"></i>
+                    <span>Statusy na służbie</span>
+                </h2>
+                <p class="text-xs text-slate-400">Każdy mechanik zobowiązany jest do posługiwania się poniższymi statusami:</p>
+                <div id="statuses-list" class="space-y-2 text-xs sm:text-sm"></div>
+            </div>
+
+            <div class="rp-box rounded-2xl p-5 space-y-3.5 searchable-card">
+                <h2 class="font-display slant-title text-xl font-bold text-white uppercase flex items-center gap-2">
+                    <i class="fa-solid fa-shield text-amber-400"></i>
+                    <span>Regulamin i zasady na Code 8 (C8)</span>
+                </h2>
+                <p class="text-xs text-slate-400">Code 8 – zbiórka wszystkich mechaników na duty w celu rozdysponowania jednostek.</p>
+                <ol id="c8-list" class="space-y-2 text-xs sm:text-sm text-slate-200 list-decimal list-inside"></ol>
+            </div>
+        </section>
+
+        <!-- 4. CENNIK TUNINGU MECHANICZNEGO, WIZUALNEGO, PANCERZA, SERWISU I ZNIŻEK -->
+        <section id="sec-cennik" class="rp-box rounded-2xl p-5 sm:p-6 space-y-6 searchable-section">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
+                <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase flex items-center gap-2.5">
+                    <i class="fa-solid fa-tags text-amber-400"></i>
+                    <span>Cennik tuningu, usług i zniżek</span>
+                </h2>
+                <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="text-xs font-bold text-amber-300 hover:underline">
+                    Otwórz kalkulator →
+                </a>
+            </div>
+
+            <!-- Wyjątki i zniżki na samej górze cennika -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="bg-emerald-950/50 border border-emerald-400/35 rounded-xl p-3.5 text-emerald-200">
+                    <strong>👼 Dzieci:</strong> mycia i naprawy za darmo.
+                </div>
+                <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-3.5 text-rose-200">
+                    <strong>❗️ Brak zniżek:</strong> na nitro, zestawy naprawcze, zestawy reparacyjne, regulowane zawieszenie oraz V12 nikt nie ma zniżki.
                 </div>
             </div>
 
-            <!-- Potwierdzenie wysłania -->
-            <div id="toast-box" class="hidden rp-box border-emerald-500/50 bg-emerald-950 rounded-2xl p-4 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 text-xs sm:text-sm text-emerald-200">
-                    <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-                    <span>Wysłano do zarządu.</span>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- FULLTUNE -->
+                <div class="bg-rp-950 border border-rp-border rounded-2xl p-4 space-y-2.5 searchable-card">
+                    <h3 class="font-display font-bold text-sm uppercase text-amber-300">FULLTUNE</h3>
+                    <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
+                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Auto z car dealera</span><span class="font-mono font-bold text-amber-300">koszt auta × 0.55</span></li>
+                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Auto limitowane</span><span class="font-mono font-bold text-amber-300">5.5 mln</span></li>
+                        <li class="flex justify-between gap-3 py-1"><span>Helka</span><span class="font-mono font-bold text-amber-300">5.5 mln</span></li>
+                    </ul>
                 </div>
-                <button type="button" onclick="document.getElementById('toast-box').classList.add('hidden')" class="hover-glass px-2.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+
+                <!-- Cena Silników -->
+                <div class="bg-rp-950 border border-rp-border rounded-2xl p-4 space-y-2.5 searchable-card">
+                    <h3 class="font-display font-bold text-sm uppercase text-amber-300">Cena Silników</h3>
+                    <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
+                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>V6 3.0L</span><span class="font-mono font-bold text-amber-300">5 MLN</span></li>
+                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>V8 4.4L</span><span class="font-mono font-bold text-amber-300">7.5 MLN</span></li>
+                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>V10 6.0L</span><span class="font-mono font-bold text-amber-300">10 MLN</span></li>
+                        <li class="flex justify-between gap-3 py-1"><span>V12 6.0L</span><span class="font-mono font-bold text-rose-300">50 MLN (bez zniżki)</span></li>
+                    </ul>
+                </div>
+
+                <!-- Tuning Mechaniczny w Tablecie -->
+                <div class="bg-rp-950 border border-rp-border rounded-2xl p-4 space-y-2.5 searchable-card">
+                    <h3 class="font-display font-bold text-sm uppercase text-sky-300">Tuning Mechaniczny w Tablecie</h3>
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
+                        <li class="py-1 border-b border-rp-border/50">
+                            <div class="flex justify-between gap-2"><span>Podtlenek (nitro) – szt.</span><span class="font-mono font-bold text-amber-300">2 875 000 $</span></div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Gotówka za nitro do kieszeni, zakup w sklepie za 2.4 mln = 475 000 $ zarobku dla Ciebie.</p>
+                        </li>
+                        <li class="py-1 border-b border-rp-border/50">
+                            <div class="flex justify-between gap-2"><span>Podtlenek (nitro) od klienta – szt.</span><span class="font-mono font-bold text-amber-300">475 000 $</span></div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Klient ma własną butlę – montujesz i bierzesz 475 tys. $ w gotówce dla siebie.</p>
+                        </li>
+                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Hamulce ceramiczne</span><span class="font-mono font-bold text-amber-300">1.5 mln</span></li>
+                        <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Tuning driftu</span><span class="font-mono font-bold text-amber-300">150 000 $</span></li>
+                        <li class="py-1">
+                            <div class="flex justify-between gap-2"><span>Regulowane zawieszenie</span><span class="font-mono font-bold text-amber-300">8 mln</span></div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Gotówka za pilot do kieszeni, zakup w sklepie za 7.7 mln = 300 000 $ zarobku dla Ciebie.</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Cennik Pancerza + Czynności Serwisowe + Dodatkowe -->
+                <div class="space-y-5">
+                    <div class="bg-rp-950 border border-rp-border rounded-2xl p-4 space-y-2.5 searchable-card">
+                        <h3 class="font-display font-bold text-sm uppercase text-emerald-300">Cennik Pancerza</h3>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
+                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Poziom 1 (-10% obrażeń)</span><span class="font-mono font-bold text-amber-300">850 000 $</span></li>
+                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Poziom 2 (-20% obrażeń)</span><span class="font-mono font-bold text-amber-300">1 900 000 $</span></li>
+                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Poziom 3 (-30% obrażeń)</span><span class="font-mono font-bold text-amber-300">3 200 000 $</span></li>
+                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Poziom 4 (-40% obrażeń)</span><span class="font-mono font-bold text-amber-300">5 000 000 $</span></li>
+                            <li class="flex justify-between gap-3 py-1"><span>Poziom 5 (-50% obrażeń / 2x wytrzym.)</span><span class="font-mono font-bold text-amber-300">7 500 000 $</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-rp-950 border border-rp-border rounded-2xl p-4 space-y-2.5 searchable-card">
+                        <h3 class="font-display font-bold text-sm uppercase text-purple-300">Czynności Serwisowe i Dodatkowe</h3>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
+                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Mycie</span><span class="font-mono font-bold text-amber-300">3 000 $</span></li>
+                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Naprawa na warsztacie</span><span class="font-mono font-bold text-amber-300">5 000 $</span></li>
+                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Naprawa poza warsztatem</span><span class="font-mono font-bold text-amber-300">7 500 $</span></li>
+                            <li class="py-1 border-b border-rp-border/50">
+                                <div class="flex justify-between gap-2"><span>Sprzedaż zestawu naprawczego</span><span class="font-mono font-bold text-amber-300">5 000 $</span></div>
+                                <p class="text-[11px] text-slate-400">1 szt. zestawu reparacyjnego gratis przy zakupie 10 szt.</p>
+                            </li>
+                            <li class="flex justify-between gap-3 py-1 border-b border-rp-border/50"><span>Zestaw reperacyjny</span><span class="font-mono font-bold text-amber-300">2 000 $</span></li>
+                            <li class="py-1">
+                                <div class="flex justify-between gap-2"><span>Batonik LSC (1 szt.)</span><span class="font-mono font-bold text-amber-300">6 500 $</span></div>
+                                <p class="text-[11px] text-slate-400">Bierzesz od klienta 6 500 $ w gotówce – reszta dla Ciebie.</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </div>
 
-            <!-- CAŁA ANKIETA NA JEDNEJ STRONIE + DISCORD LSC NA SAMYM DOLE -->
-            <form id="view-form" onsubmit="submitSurvey(event)" class="rp-box rounded-2xl p-6 sm:p-7 space-y-7 min-w-0">
-
-                <!-- NAGŁÓWEK + PRZYCISK + DODAJ PUNKT -->
-                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-rp-border pb-5">
-                    <div class="space-y-1 min-w-0">
-                        <div class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">
-                            <i class="fa-solid fa-screwdriver-wrench"></i>
-                            <span>WARSZTAT &amp; ORGANIZACJA LSC</span>
-                        </div>
-                        <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase">
-                            Co byś zmienił albo dodał w LSC?
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-400">
-                            Wypisz swoje punkty, rozwiń temat i na samym dole dopisz propozycje na Discord LSC.
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-2.5 flex-shrink-0">
-                        <span id="ideas-counter-badge" class="hidden sm:inline-flex items-center font-mono text-[11px] font-bold px-2.5 py-2 rounded-xl bg-rp-950 border border-rp-border text-slate-300">
-                            1 pkt
-                        </span>
-                        <button type="button" onclick="addIdeaRow()" class="hover-glass px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-bold cursor-pointer flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> Dodaj punkt
-                        </button>
-                    </div>
+            <!-- Tuning Wizualny -->
+            <div class="bg-rp-950 border border-rp-border rounded-2xl p-4 space-y-3 searchable-card">
+                <h3 class="font-display font-bold text-sm uppercase text-amber-300">Tuning Wizualny</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">0 – 100 000 $</span><span class="font-mono font-bold text-amber-300">22 000 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">100 001 – 200 000 $</span><span class="font-mono font-bold text-amber-300">25 500 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">200 001 – 400 000 $</span><span class="font-mono font-bold text-amber-300">28 000 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">400 001 – 800 000 $</span><span class="font-mono font-bold text-amber-300">32 000 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">800 001 – 1 000 000 $</span><span class="font-mono font-bold text-amber-300">40 000 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">1 000 001 – 1 500 000 $</span><span class="font-mono font-bold text-amber-300">50 000 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">1 500 001 – 2 000 000 $</span><span class="font-mono font-bold text-amber-300">60 000 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">2 000 001 – 2 500 000 $</span><span class="font-mono font-bold text-amber-300">65 000 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">2 500 001 – 3 000 000 $</span><span class="font-mono font-bold text-amber-300">70 000 $</span></div>
+                    <div class="bg-rp-900 border border-rp-border/70 rounded-xl p-2.5 flex justify-between"><span class="text-slate-300">3 000 000 $ +</span><span class="font-mono font-bold text-amber-300">75 000 $</span></div>
                 </div>
-
-                <!-- TWOJE PUNKTY -->
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
-                            Twoje punkty
-                        </label>
-                        <span class="text-[11px] text-slate-400">Krótki tytuł + opcjonalny dopisek</span>
-                    </div>
-                    <div id="ideas-container" class="space-y-3"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                    <div class="bg-rp-900 border border-amber-400/30 rounded-xl p-2.5 flex justify-between"><span class="text-slate-200 font-semibold">Auto limitowane</span><span class="font-mono font-bold text-amber-300">150 000 $</span></div>
+                    <div class="bg-rp-900 border border-amber-400/30 rounded-xl p-2.5 flex justify-between"><span class="text-slate-200 font-semibold">Helka</span><span class="font-mono font-bold text-amber-300">150 000 $</span></div>
                 </div>
-
-                <!-- WYPISZ SIĘ SZERZEJ -->
-                <div class="space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label for="input-vision" class="block text-xs font-bold uppercase tracking-wider text-sky-300">
-                            Wypisz się szerzej — co myślisz i co warto ogarnąć? *
-                        </label>
-                        <span id="vision-char-count" class="font-mono text-[11px] text-slate-400">0 znaków</span>
-                    </div>
-
-                    <textarea id="input-vision" rows="7" required minlength="4" placeholder="Masz tu sporo miejsca — napisz na luzie, co ma się zmienić, jak to widzisz na co dzień i co jest najważniejsze..." class="w-full bg-rp-950 border border-rp-border rounded-xl p-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-y leading-relaxed wrap-any"></textarea>
-
-                    <!-- Szybkie bloki dopisywane do pola szerszej wypowiedzi -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-[11px] text-slate-500 mr-1">Wstaw nagłówek:</span>
-                            <button type="button" onclick="appendVisionSnippet('Co działa dobrze:\n- ')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-[11px] text-emerald-300 cursor-pointer">
-                                + Co działa dobrze
-                            </button>
-                            <button type="button" onclick="appendVisionSnippet('Co wymaga poprawy:\n- ')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-[11px] text-rose-300 cursor-pointer">
-                                + Co wymaga poprawy
-                            </button>
-                            <button type="button" onclick="appendVisionSnippet('Pomysł na przyszłość:\n- ')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-[11px] text-sky-300 cursor-pointer">
-                                + Pomysł na przyszłość
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SEKCJA NA SAMYM DOLE: PROPOZYCJE DO DISCORD LSC -->
-                <div class="bg-rp-950 border border-indigo-400/35 rounded-2xl p-5 sm:p-6 space-y-5">
-                    <div class="border-b border-rp-border pb-3">
-                        <div class="flex items-center gap-2 text-indigo-300 font-display slant-title font-bold text-lg uppercase">
-                            <i class="fa-brands fa-discord text-xl"></i>
-                            <span>Discord LSC — co byś wprowadził lub zmienił?</span>
-                        </div>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Kanały, rangi, ogłoszenia, porządek, boty albo cokolwiek innego na serwerze Discord LSC.
-                        </p>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label for="input-discord-add" class="block text-xs font-bold uppercase tracking-wider text-indigo-300">
-                            Co nowego wprowadzić na Discordzie LSC?
-                        </label>
-                        <textarea id="input-discord-add" rows="4" placeholder="Np. nowe kanały, role, lepsze ogłoszenia, poradniki albo inne rzeczy na Discordzie..." class="w-full bg-rp-900 border border-rp-border rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400 resize-y leading-relaxed wrap-any"></textarea>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label for="input-discord-change" class="block text-xs font-bold uppercase tracking-wider text-rose-300">
-                            Co zmienić lub poprawić na obecnym Discordzie LSC?
-                        </label>
-                        <textarea id="input-discord-change" rows="4" placeholder="Np. co jest nieczytelne, zbędne albo działa słabo na serwerze Discord..." class="w-full bg-rp-900 border border-rp-border rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 resize-y leading-relaxed wrap-any"></textarea>
-                    </div>
-                </div>
-
-                <button type="submit" id="btn-submit" class="hover-glass w-full py-4 px-6 rounded-xl bg-rose-600 text-white font-display slant-title font-bold text-base uppercase tracking-wider cursor-pointer flex items-center justify-center gap-2.5">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <span>Wyślij do zarządu</span>
-                </button>
-            </form>
-
-            <!-- WYSŁANE -->
-            <div id="view-mine" class="hidden space-y-4 min-w-0">
-                <div id="my-surveys-list" class="space-y-4"></div>
             </div>
+        </section>
 
+        <!-- 5. BAZAREK PLUSÓW -->
+        <section id="sec-bazarek" class="rp-box rounded-2xl p-5 sm:p-6 space-y-4 searchable-section">
+            <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase flex items-center gap-2.5">
+                <i class="fa-solid fa-store text-emerald-400"></i>
+                <span>Bazarek Plusów</span>
+            </h2>
+            <div id="bazarek-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <div id="empty-search-state" class="hidden rp-box rounded-2xl p-8 text-center text-sm text-slate-400">
+            Brak wyników pasujących do wpisanego hasła.
         </div>
     </main>
 
     <!-- STOPKA -->
-    <footer class="relative z-10 border-t border-rp-border bg-rp-950 py-5 mt-10">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+    <footer class="border-t border-rp-border bg-rp-950 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <span class="font-display font-bold text-slate-200 uppercase">LOS SANTOS CUSTOMS • OSLO RP</span>
-            <span>❄️ Wymagana rola: LOS SANTOS CUSTOMS</span>
+            <span>Baza wiedzy i procedur frakcyjnych</span>
         </div>
     </footer>
 
     <script>
-        const DISCORD_CLIENT_ID = '1529307786670768330';
-        const DISCORD_GUILD_ID = '1100715662583803916';
-        const WORKER_ROLE_ID = '1100859820602560613';
-        const REDIRECT_URI = 'https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/index.html';
-
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
 
-        let ideaRows = [{ title: '', note: '' }];
-        let workerSession = null;
-        let counterTimer = null;
+        const RULES = [
+            "Zakaz posiadania nielegalnych przedmiotów – obowiązuje całkowity zakaz posiadania wszelkich nielegalnych przedmiotów na służbie.",
+            "Ubiór i wyposażenie na służbie – na terenie warsztatu każdy mechanik zobowiązany jest do noszenia odpowiedniego ubioru, GPS-a, bodycama oraz plakietki z numerem odznaki.",
+            "Degradacja w przypadku młodszego mechanika – po degradacji z rangi @🔧・Młodszy Mechanik jedyną formą awansu jest odebranie go za 2 plusy.",
+            "Wykonywanie poleceń – obowiązek stosowania się do poleceń zarządu.",
+            "Naprawy poza służbą – nie wchodzisz na służbę tylko po to, aby naprawić własny pojazd. Złamanie tego przepisu skutkuje minusem.",
+            "Faktury – faktura musi być wystawiona po wykonaniu zlecenia bezpośrednio w tym zleceniu. Zakaz wpisywania przypadkowych słów.",
+            "Rozliczenia wypłat – wypłaty można odebrać w wyznaczonym miejscu na warsztacie, po wyzerowaniu godzin przez zarząd.",
+            "Norma godzinowa – każdy mechanik jest zobowiązany do wyrobienia normy godzinowej. Niewyrobienie normy skutkuje degradem lub „lotą”.",
+            "Odmowa obsługi – mechanik może odmówić naprawy osobie wulgarnej lub przeszkadzającej w pracy. Można wpisać na blacklistę lub zgłosić się do administracji z nagraniem.",
+            "Kary za łamanie regulaminu – mechanik, który złamie regulamin, otrzyma za to zasłużoną karę (lota, degrad lub minus) w zależności od decyzji zarządu.",
+            "Posiadanie broni palnej, tazera oraz broni białej – legalną broń palną można posiadać od rangi @🔧・Fachowiec, a tazer lub broń białą od rangi @🔧・Mechanik – z posiadaną licencją.",
+            "Nie wlicza się do tego kajdanek, które można posiadać przy sobie od rangi @🔧・Praktykant (aby uzyskać dostęp do tazera, należy posiadać 2 plusy oraz na swoim tickecie poprosić zarząd o wydanie rangi @⚡・TAZER).",
+            "Maski na warsztacie – klienci nie mają obowiązku ściągania masek. Mechanik nie może mieć założonej maski (z wykluczeniem zarządu).",
+            "Oprowadzanie praktykantów – oprowadzanie możliwe jest od rangi @🔧・Mechanik i nie może trwać dłużej niż 30 min.",
+            "Awans od Starszego Mechanika – od tej rangi awanse przyznawane są wyłącznie decyzją zarządu za całokształt zaangażowania w rozwój frakcji.",
+            "Awansy za plusy – za 3 plusy można awansować maksymalnie do rangi @🔧・Mechanik. Aby awansować na rangę @🔧・Starszy Mechanik potrzebnych jest 6 plusów.",
+            "Odwołania od kar – odwołanie składamy na ticketach z oznaczeniem zarządu bądź słownie na kanale głosowym po niedzielnym spotkaniu.",
+            "Zakaz simpowania – obowiązuje całkowity zakaz adorowania, przesadnego podlizywania się oraz ulegania zarządowi, pracownikom i klientom.",
+            "Limit sprzedaży naprawek – mechanik od rangi @🔧・Młodszy Mechanik nie może sprzedać więcej niż 150 zestawów naprawczych jednej osobie oraz 250 zestawów reparacyjnych.",
+            "Urlopy – urlopy zgłaszacie na swoich ticketach i dodajecie sobie „URLOP” do nicku. Urlop z powodu bana skutkuje „lotą”. Urlop powyżej miesiąca musi być uzgodniony z zarządem.",
+            "Custom plakietki – custom plakietkę można posiadać od rangi @🔧・Starszy Mechanik.",
+            "Zakaz zniżek dla znajomych – nie wolno korzystać ze zniżek pracowniczych dla znajomych.",
+            "Brak wypłaty przy odejściu – w przypadku odejścia lub „loty” nie przysługuje wypłata.",
+            "Zgoda na publikację wizerunku – dołączając do LSC, wyrażasz zgodę na publikację swojego wizerunku na frakcyjnym TikToku.",
+            "Prawo jazdy kat. B – każdy członek LSC musi posiadać prawo jazdy kategorii B.",
+            "Korupcja – osoba przyłapana na korupcji zostanie zgłoszona do odpowiednich służb, które zdecydują o dalszym losie mechanika.",
+            "Zakaz proszenia o plusy – każda próba proszenia o plusa skutkuje minusem (nie dotyczy plusów należnych np. za Fit na luźny piątek czy udział w evencie).",
+            "Zakaz proszenia klientów o tipy oraz klientów/pracowników o pochwały – takie zachowanie również będzie karane minusem.",
+            "KPP – posiadanie adrenaliny i apteczek na służbie jest legalne tylko wtedy, gdy pracownik ma KPP.",
+            "Czerwone zestawy naprawcze z szafy z częściami samochodowymi – całkowity zakaz posiadania zestawów naprawczych znajdujących się w szafce z częściami samochodowymi.",
+            "Zatrzymania DTU – gdy pracownik jest wielokrotnie zatrzymywany przez DTU podczas służby, zarząd może zadecydować o zwolnieniu pracownika.",
+            "Modyfikowanie własnych pojazdów na duty – pracownik może samodzielnie wykonać własne zlecenie, ale nie może samodzielnie wystawić do niego faktury. Musi poprosić innego pracownika o weryfikację i wystawienie faktury. Samodzielne wystawianie faktur jest surowo karane, a zrobienie własnego auta bez faktury = PERM na serwerze.",
+            "Zlecenia od NPC – na takie zlecenia można wyruszyć tylko i wyłącznie za zgodą @🔧・Inżynier i @🔧・ZARZĄD LSC.",
+            "Silniki V6 / V8 / V10 – montowanie silników V10/V8/V6 jest dostępne od rangi @🔧・Mechanik. Każdy pracownik, który chce zamontować sobie silnik, musi poprosić o wykonanie usługi innego mechanika. Samodzielne wykonanie będzie surowo karane, a próba oszustwa lub nieoddanie bonu = PERM na serwerze.",
+            "BONY – każdy bon na V10, opony kuloodporne, fulltune lub -50% fulltune musi być od razu oddany do @🔧・ZARZĄD LSC lub @🔧・Inżynier. Zakaz ich sprzedawania na lewo lub oddawania kolegom – próba oszustwa lub nieoddanie bonów = PERM na serwerze."
+        ];
+
+        const STATUSES = [
+            ["Status 1", "Wchodzę na służbę!"],
+            ["Status 2", "Przerwa w służbie! (zejście z duty i radia – maks. 15 min)"],
+            ["Status 3", "Schodzę ze służby!"],
+            ["Status 4", "Test na Młodszego Mechanika."],
+            ["Status 5", "Patrol po mieście (od rangi @🔧・Mechanik za pozwoleniem zarządu i inżynierów; min. 8 mechaników na duty)."],
+            ["Status 6", "Zgłoszenia NPC (za pozwoleniem @🔧・ZARZĄD LSC lub @🔧・Inżynier)."],
+            ["Status 7", "Oprowadzenie nowego pracownika."],
+            ["Code 8", "Zbiórka wszystkich mechaników na duty w celu rozdysponowania jednostek."]
+        ];
+
+        const C8_RULES = [
+            "Tylko zarząd i inżynierowie mogą zwołać kod 8.",
+            "Na Kodzie 8 ustawiamy się w wyznaczonym miejscu.",
+            "Gdy jest kod 8, nikt nie odzywa się bez pozwolenia (chyba że zostaniecie poproszeni o głos).",
+            "Wzywani mechanicy na kod są tylko wtedy, gdy jest ważna sprawa albo trzeba rozdzielić jednostki.",
+            "Gdy jest C-8, możecie zostać przeszukani przez inżynierów albo zarząd.",
+            "Jeśli zostanie coś znalezione nielegalnego przy przeszukaniu, zostanie to odebrane i dostaniesz za to minusa (nie w każdym przypadku).",
+            "Jeśli zaczniesz przeszkadzać i po upomnieniu dalej będziesz to robić, dostaniesz MINUSA.",
+            "Code 8 służy też do sprawdzenia obecności i aktywności mechaników na LSC."
+        ];
+
+        const BAZAREK = [
+            ["Usunięcie minusa", "2 plusy"],
+            ["Awans na @🔧・Mechanik", "3 plusy"],
+            ["Awans na @🔧・Starszy Mechanik", "6 plusów"],
+            ["Koło fortuny z awansem (10% szans) od @🔧・Młodszy Mechanik do @🔧・Fachowiec", "10 plusów"],
+            ["7 zdrapek", "1 plus"],
+            ["Dostęp do tazera (od rangi @🔧・Mechanik)", "2 plusy"],
+            ["Custom fit na 3 dni (do akceptacji przez @🔧・ZARZĄD LSC)", "2 plusy"],
+            ["Wkłady do tazera (10 szt.)", "1 plus"],
+            ["Skok bez spadochronu z wybraną osobą z zarządu", "3 plusy"],
+            ["Przekopa od zarządu", "3 plusy"],
+            ["500k $", "3 plusy"],
+            ["750k $", "4 plusy"],
+            ["Wspólna fotka na Instapic z zarządem", "2 plusy"],
+            ["Podpis Steam od wybranej osoby z zarządu", "15 plusów"]
+        ];
 
         document.addEventListener('DOMContentLoaded', () => {
-            initLights();
-            initSnow();
-            initVisionCounter();
-            renderIdeaRows();
-            verifyDiscordSession();
+            renderStaticLists();
+            initSearch();
+            syncSupabaseFeed();
         });
 
-        function initLights() {
-            const bar = document.getElementById('lights-strip');
-            const palette = ['b-gold', 'b-red', 'b-green', 'b-ice'];
+        function renderStaticLists() {
+            document.getElementById('rules-grid').innerHTML = RULES.map((r, i) => `
+                <div class="bg-rp-950 border border-rp-border/80 rounded-xl p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed searchable-card wrap-any">
+                    <span class="font-mono font-bold text-amber-300 mr-1.5">${i + 1}.</span>${escapeHtml(r)}
+                </div>
+            `).join('');
+
+            document.getElementById('statuses-list').innerHTML = STATUSES.map(([code, desc]) => `
+                <div class="bg-rp-950 border border-rp-border/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 searchable-card wrap-any">
+                    <span class="font-mono font-bold text-emerald-300 flex-shrink-0">${escapeHtml(code)}</span>
+                    <span class="text-slate-200">${escapeHtml(desc)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('c8-list').innerHTML = C8_RULES.map(line => `
+                <li class="bg-rp-950 border border-rp-border/80 rounded-xl p-3 searchable-card wrap-any">${escapeHtml(line)}</li>
+            `).join('');
+
+            document.getElementById('bazarek-grid').innerHTML = BAZAREK.map(([item, price]) => `
+                <div class="bg-rp-950 border border-rp-border/80 rounded-xl p-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm searchable-card">
+                    <span class="text-slate-200 wrap-any">${escapeHtml(item)}</span>
+                    <span class="font-mono font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 rounded-lg flex-shrink-0">${escapeHtml(price)}</span>
+                </div>
+            `).join('');
+        }
+
+        function initSearch() {
+            const input = document.getElementById('hub-search');
+            const clearBtn = document.getElementById('clear-search');
             let timer = null;
 
-            const build = () => {
-                const count = Math.max(8, Math.min(16, Math.floor(window.innerWidth / 100)));
-                const frag = document.createDocumentFragment();
-                for (let i = 0; i < count; i++) {
-                    const span = document.createElement('span');
-                    span.className = `bulb ${palette[i % palette.length]}`;
-                    frag.appendChild(span);
-                }
-                bar.replaceChildren(frag);
-            };
-
-            build();
-            window.addEventListener('resize', () => {
+            input.addEventListener('input', () => {
+                clearBtn.classList.toggle('hidden', !input.value.trim());
                 clearTimeout(timer);
-                timer = setTimeout(build, 180);
-            }, { passive: true });
+                timer = setTimeout(() => applySearch(input.value.trim().toLowerCase()), 90);
+            });
         }
 
-        function initSnow() {
-            const canvas = document.getElementById('snow-canvas');
-            const ctx = canvas.getContext('2d', { alpha: true });
-            let w = window.innerWidth;
-            let h = window.innerHeight;
-            let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-
-            const resize = () => {
-                w = window.innerWidth;
-                h = window.innerHeight;
-                dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-                canvas.width = Math.floor(w * dpr);
-                canvas.height = Math.floor(h * dpr);
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            };
-
-            resize();
-            window.addEventListener('resize', resize, { passive: true });
-
-            const count = w < 640 ? 6 : 10;
-            const flakes = Array.from({ length: count }, () => ({
-                x: Math.random() * w,
-                y: Math.random() * h,
-                r: Math.random() * 1.4 + 0.8,
-                speed: Math.random() * 0.4 + 0.2,
-                drift: (Math.random() - 0.5) * 0.18
-            }));
-
-            let lastTime = 0;
-            function loop(now) {
-                if (!document.hidden && window.scrollY < 1600 && now - lastTime >= 45) {
-                    lastTime = now;
-                    ctx.clearRect(0, 0, w, h);
-                    ctx.fillStyle = 'rgba(248, 250, 252, 0.45)';
-                    ctx.beginPath();
-                    for (let i = 0; i < flakes.length; i++) {
-                        const f = flakes[i];
-                        ctx.moveTo(f.x + f.r, f.y);
-                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-
-                        f.y += f.speed;
-                        f.x += f.drift;
-                        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-                        if (f.x > w + 4) f.x = -4;
-                        else if (f.x < -4) f.x = w + 4;
-                    }
-                    ctx.fill();
-                }
-                requestAnimationFrame(loop);
-            }
-            requestAnimationFrame(loop);
+        function clearHubSearch() {
+            const input = document.getElementById('hub-search');
+            input.value = '';
+            document.getElementById('clear-search').classList.add('hidden');
+            applySearch('');
         }
 
-        function initVisionCounter() {
-            const textarea = document.getElementById('input-vision');
-            const counter = document.getElementById('vision-char-count');
-            if (!textarea || !counter) return;
+        function applySearch(q) {
+            const cards = document.querySelectorAll('.searchable-card');
+            const sections = document.querySelectorAll('.searchable-section');
+            let anyVisible = false;
 
-            let timer = null;
-            const updateCount = () => {
-                const len = textarea.value.length;
-                counter.textContent = `${len} ${len === 1 ? 'znak' : (len % 10 >= 2 && len % 10 <= 4 && (len % 100 < 10 || len % 100 >= 20)) ? 'znaki' : 'znaków'}`;
-            };
-
-            textarea.addEventListener('input', () => {
-                clearTimeout(timer);
-                timer = setTimeout(updateCount, 80);
-            }, { passive: true });
-            updateCount();
-        }
-
-        function appendVisionSnippet(snippet) {
-            const textarea = document.getElementById('input-vision');
-            if (!textarea) return;
-            const current = textarea.value;
-            const prefix = current && !current.endsWith('\n') ? '\n\n' : '';
-            textarea.value = `${current}${prefix}${snippet}`;
-            textarea.dispatchEvent(new Event('input'));
-            textarea.focus();
-        }
-
-        function scheduleIdeasCounterUpdate() {
-            clearTimeout(counterTimer);
-            counterTimer = setTimeout(() => {
-                const badge = document.getElementById('ideas-counter-badge');
-                if (!badge) return;
-                const filledCount = ideaRows.filter(r => (r.title || '').trim() || (r.note || '').trim()).length;
-                badge.textContent = filledCount > 0 ? `${filledCount} wypełnionych / ${ideaRows.length}` : `${ideaRows.length} pkt`;
-            }, 90);
-        }
-
-        function renderIdeaRows(focusLast = false) {
-            const box = document.getElementById('ideas-container');
-            const frag = document.createDocumentFragment();
-
-            ideaRows.forEach((row, idx) => {
-                const card = document.createElement('div');
-                card.className = 'bg-rp-950/90 border border-rp-border rounded-xl p-3 space-y-2.5 min-w-0';
-
-                const topRow = document.createElement('div');
-                topRow.className = 'flex items-center gap-2 min-w-0';
-
-                const numBadge = document.createElement('span');
-                numBadge.className = 'w-8 h-10 rounded-xl bg-rp-900 border border-rp-border font-mono text-xs text-amber-300 flex items-center justify-center flex-shrink-0';
-                numBadge.textContent = `${idx + 1}.`;
-
-                const titleInput = document.createElement('input');
-                titleInput.type = 'text';
-                titleInput.value = row.title || '';
-                titleInput.placeholder = 'Główny punkt / propozycja...';
-                titleInput.className = 'idea-title w-full min-w-0 bg-rp-900 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400';
-                titleInput.addEventListener('input', (e) => {
-                    ideaRows[idx].title = e.target.value;
-                    scheduleIdeasCounterUpdate();
-                }, { passive: true });
-
-                topRow.append(numBadge, titleInput);
-
-                if (ideaRows.length > 1) {
-                    const delBtn = document.createElement('button');
-                    delBtn.type = 'button';
-                    delBtn.title = 'Usuń punkt';
-                    delBtn.className = 'hover-glass w-10 h-10 rounded-xl bg-rose-950 text-rose-300 border border-rose-500/35 flex items-center justify-center flex-shrink-0 cursor-pointer';
-                    delBtn.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
-                    delBtn.addEventListener('click', () => removeIdeaRow(idx));
-                    topRow.appendChild(delBtn);
-                }
-
-                const noteWrap = document.createElement('div');
-                noteWrap.className = 'pl-0 sm:pl-10';
-
-                const noteInput = document.createElement('input');
-                noteInput.type = 'text';
-                noteInput.value = row.note || '';
-                noteInput.placeholder = 'Krótki dopisek / dlaczego warto (opcjonalnie)...';
-                noteInput.className = 'idea-note w-full min-w-0 bg-rp-900/60 border border-rp-border/70 rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-400/70';
-                noteInput.addEventListener('input', (e) => {
-                    ideaRows[idx].note = e.target.value;
-                    scheduleIdeasCounterUpdate();
-                }, { passive: true });
-
-                noteWrap.appendChild(noteInput);
-                card.append(topRow, noteWrap);
-                frag.appendChild(card);
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const match = !q || text.includes(q);
+                card.classList.toggle('hidden', !match);
+                if (match) anyVisible = true;
             });
 
-            box.replaceChildren(frag);
-            scheduleIdeasCounterUpdate();
+            sections.forEach(sec => {
+                const secCards = sec.querySelectorAll('.searchable-card');
+                if (!secCards.length) return;
+                const hasVisible = Array.from(secCards).some(c => !c.classList.contains('hidden'));
+                sec.classList.toggle('hidden', !hasVisible);
+            });
 
-            if (focusLast) {
-                const inputs = box.querySelectorAll('.idea-title');
-                if (inputs.length) inputs[inputs.length - 1].focus();
-            }
+            document.getElementById('empty-search-state').classList.toggle('hidden', anyVisible);
         }
 
-        function addIdeaRow() {
-            ideaRows.push({ title: '', note: '' });
-            renderIdeaRows(true);
-        }
-
-        function removeIdeaRow(idx) {
-            ideaRows.splice(idx, 1);
-            renderIdeaRows(false);
-        }
-
-        function formatIdeaForPayload(row) {
-            const title = (row.title || '').trim();
-            const note = (row.note || '').trim();
-            if (!title && !note) return '';
-            const mainText = title || note;
-            const suffix = title && note ? ` — ${note}` : '';
-            return `${mainText}${suffix}`;
-        }
-
-        function parseNick(rawNick) {
-            const str = (rawNick || '').trim();
-            const m1 = str.match(/^\[([^\]]+)\]\s*(.+)$/);
-            if (m1) return { badge: m1[1].trim(), fullName: m1[2].trim() };
-            const m2 = str.match(/^(\d{1,3})\s*[\|\-\.]\s*(.+)$/);
-            if (m2) return { badge: m2[1].trim(), fullName: m2[2].trim() };
-            return { badge: 'MECH', fullName: str || 'Mechanik LSC' };
-        }
-
-        function startDiscordAuth() {
-            const scopes = encodeURIComponent('identify guilds.members.read');
-            const redir = encodeURIComponent(REDIRECT_URI);
-            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}`;
-        }
-
-        function logoutDiscord() {
-            sessionStorage.removeItem('lsc_oauth_token');
-            window.location.href = REDIRECT_URI;
-        }
-
-        async function verifyDiscordSession() {
-            const hash = new URLSearchParams(window.location.hash.substring(1));
-            const hashToken = hash.get('access_token');
-            if (hashToken) {
-                sessionStorage.setItem('lsc_oauth_token', hashToken);
-                window.history.replaceState(null, null, window.location.pathname);
-            }
-
-            const token = sessionStorage.getItem('lsc_oauth_token');
-            if (!token) {
-                showLoginGate();
-                return;
-            }
-
-            document.getElementById('btn-discord-auth').classList.add('hidden');
-            document.getElementById('auth-spinner').classList.remove('hidden');
-            document.getElementById('auth-error').classList.add('hidden');
+        async function syncSupabaseFeed() {
+            const pill = document.getElementById('db-status-pill');
+            const icon = document.getElementById('sync-icon');
+            const box = document.getElementById('supabase-announcements');
+            icon.classList.add('fa-spin');
 
             try {
-                const uRes = await fetch('https://discord.com/api/users/@me', {
-                    headers: { Authorization: `Bearer ${token}` }
+                // Opcjonalna tabela ogłoszeń na tym samym projekcie Supabase
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements?order=created_at.desc&limit=5`, {
+                    headers: { 'apikey': SUPABASE_KEY }
                 });
-                if (!uRes.ok) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
-                const uData = await uRes.json();
+                if (res.ok) {
+                    const rows = await res.json();
+                    pill.textContent = `Supabase połączone (${rows.length} ogłoszeń)`;
+                    pill.className = 'font-mono text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300';
 
-                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${DISCORD_GUILD_ID}/member`, {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
-                if (mRes.status === 404) throw new Error('Konto nie należy do serwera Discord LSC.');
-                if (!mRes.ok) throw new Error('Nie udało się sprawdzić członkostwa na serwerze LSC.');
-
-                const mData = await mRes.json();
-                const userRoles = Array.isArray(mData.roles) ? mData.roles : [];
-
-                if (!userRoles.includes(WORKER_ROLE_ID)) {
-                    throw new Error('Wymagana rola LOS SANTOS CUSTOMS, aby zalogować się do strony.');
+                    if (rows.length) {
+                        box.classList.remove('hidden');
+                        box.innerHTML = rows.map(r => `
+                            <div class="bg-rp-900 border border-amber-400/40 rounded-xl p-4 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-sm text-amber-300">${escapeHtml(r.title || 'Komunikat zarządu')}</span>
+                                    <span class="font-mono text-[11px] text-slate-400">${r.created_at ? new Date(r.created_at).toLocaleDateString('pl-PL') : ''}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-200 whitespace-pre-line wrap-any">${escapeHtml(r.content || '')}</p>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    pill.textContent = 'Supabase aktywne (statyczna baza)';
+                    pill.className = 'font-mono text-[11px] px-2.5 py-1 rounded-lg bg-rp-900 border border-rp-border text-slate-300';
                 }
-
-                const rawNick = mData.nick || uData.global_name || uData.username;
-                const parsed = parseNick(rawNick);
-
-                const avatar = mData.avatar
-                    ? `https://cdn.discordapp.com/guilds/${DISCORD_GUILD_ID}/users/${uData.id}/avatars/${mData.avatar}.png`
-                    : uData.avatar
-                        ? `https://cdn.discordapp.com/avatars/${uData.id}/${uData.avatar}.png`
-                        : 'logolsc.png';
-
-                workerSession = {
-                    id: uData.id,
-                    username: uData.username,
-                    avatar,
-                    badge: parsed.badge,
-                    fullName: parsed.fullName
-                };
-
-                bootWorkspace();
-            } catch (err) {
-                sessionStorage.removeItem('lsc_oauth_token');
-                showLoginGate(err.message);
-            }
-        }
-
-        function showLoginGate(msg = '') {
-            document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('workspace-screen').classList.add('hidden');
-            document.getElementById('auth-spinner').classList.add('hidden');
-            document.getElementById('btn-discord-auth').classList.remove('hidden');
-            if (msg) {
-                document.getElementById('auth-error-msg').textContent = msg;
-                document.getElementById('auth-error').classList.remove('hidden');
-            }
-        }
-
-        function bootWorkspace() {
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('workspace-screen').classList.remove('hidden');
-
-            const navW = document.getElementById('header-worker');
-            navW.classList.remove('hidden');
-            navW.classList.add('flex');
-
-            document.getElementById('nav-avatar').src = workerSession.avatar;
-            document.getElementById('nav-badge').textContent = `[${workerSession.badge}]`;
-            document.getElementById('nav-name').textContent = workerSession.fullName;
-            document.getElementById('card-badge').textContent = `#${workerSession.badge}`;
-            document.getElementById('card-fullname').textContent = workerSession.fullName;
-
-            loadMySurveys();
-        }
-
-        function switchTab(tab) {
-            const vForm = document.getElementById('view-form');
-            const vMine = document.getElementById('view-mine');
-            const bForm = document.getElementById('tab-btn-form');
-            const bMine = document.getElementById('tab-btn-mine');
-
-            if (tab === 'mine') {
-                vForm.classList.add('hidden');
-                vMine.classList.remove('hidden');
-                bMine.className = 'hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rose-600 text-white cursor-pointer';
-                bForm.className = 'hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rp-850 text-slate-200 border border-rp-border cursor-pointer';
-                loadMySurveys();
-            } else {
-                vForm.classList.remove('hidden');
-                vMine.classList.add('hidden');
-                bForm.className = 'hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rose-600 text-white cursor-pointer';
-                bMine.className = 'hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rp-850 text-slate-200 border border-rp-border cursor-pointer';
+            } catch {
+                pill.textContent = 'Tryb lokalny / baza gotowa';
+            } finally {
+                icon.classList.remove('fa-spin');
             }
         }
 
         function escapeHtml(str) {
-            return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-
-        async function submitSurvey(e) {
-            e.preventDefault();
-            if (!workerSession) return;
-
-            const points = ideaRows.map(formatIdeaForPayload).filter(Boolean);
-            const visionText = document.getElementById('input-vision').value.trim();
-            const dcAdd = document.getElementById('input-discord-add').value.trim();
-            const dcChange = document.getElementById('input-discord-change').value.trim();
-
-            const discordNotes = [];
-            if (dcAdd) discordNotes.push(`Wprowadzić na Discordzie: ${dcAdd}`);
-            if (dcChange) discordNotes.push(`Zmienić na Discordzie: ${dcChange}`);
-
-            if (!points.length && !visionText && !discordNotes.length) {
-                alert('Wpisz chociaż jeden punkt, wiadomość lub propozycję.');
-                return;
-            }
-
-            const btn = document.getElementById('btn-submit');
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Wysyłanie...</span>`;
-
-            const payload = {
-                discord_id: workerSession.id,
-                discord_username: workerSession.username,
-                badge: workerSession.badge,
-                full_name: workerSession.fullName,
-                avatar_url: workerSession.avatar,
-                new_things: points,
-                old_changes: discordNotes,
-                refreshes: [],
-                plans: [],
-                vision: visionText,
-                status: 'NOWY',
-                management_notes: ''
-            };
-
-            try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_start_surveys`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'apikey': SUPABASE_KEY,
-                        'Prefer': 'return=minimal'
-                    },
-                    body: JSON.stringify(payload)
-                });
-                const rawErr = await res.text();
-                if (!res.ok) {
-                    alert(`Błąd Supabase (${res.status}): ${rawErr}`);
-                    btn.disabled = false;
-                    btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Wyślij do zarządu</span>`;
-                    return;
-                }
-            } catch (err) {
-                alert(`Błąd sieci: ${err.message}`);
-                btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Wyślij do zarządu</span>`;
-                return;
-            }
-
-            ideaRows = [{ title: '', note: '' }];
-            document.getElementById('input-vision').value = '';
-            document.getElementById('input-discord-add').value = '';
-            document.getElementById('input-discord-change').value = '';
-            document.getElementById('input-vision').dispatchEvent(new Event('input'));
-            renderIdeaRows();
-
-            btn.disabled = false;
-            btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Wyślij do zarządu</span>`;
-            document.getElementById('toast-box').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            loadMySurveys();
-        }
-
-        async function loadMySurveys() {
-            if (!workerSession) return;
-            try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_start_surveys?discord_id=eq.${workerSession.id}&order=created_at.desc`, {
-                    headers: { 'apikey': SUPABASE_KEY }
-                });
-                if (!res.ok) return;
-                const data = await res.json();
-                document.getElementById('my-count').textContent = data.length;
-
-                const box = document.getElementById('my-surveys-list');
-                if (!data.length) {
-                    box.innerHTML = `<div class="rp-box rounded-2xl p-8 text-center text-sm text-slate-400">Nie wysłałeś jeszcze żadnego zgłoszenia.</div>`;
-                    return;
-                }
-
-                box.innerHTML = data.map(item => `
-                    <div class="rp-box rounded-2xl p-5 space-y-3.5 min-w-0">
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-rp-border">
-                            <span class="text-xs font-mono text-slate-400">${new Date(item.created_at).toLocaleString('pl-PL')}</span>
-                            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">${escapeHtml(item.status)}</span>
-                        </div>
-
-                        ${(item.new_things && item.new_things.length) ? `
-                            <ul class="space-y-1.5 text-sm text-slate-200 bg-rp-950 p-4 rounded-xl border border-rp-border wrap-any">
-                                ${item.new_things.map((p, i) => `<li><span class="font-mono text-xs text-amber-300 mr-2">${i + 1}.</span>${escapeHtml(p)}</li>`).join('')}
-                            </ul>
-                        ` : ''}
-
-                        ${item.vision ? `
-                            <p class="text-sm text-slate-200 bg-rp-950 p-4 rounded-xl border border-rp-border whitespace-pre-line wrap-any">${escapeHtml(item.vision)}</p>
-                        ` : ''}
-
-                        ${(item.old_changes && item.old_changes.length) ? `
-                            <ul class="space-y-1.5 text-sm text-indigo-100 bg-indigo-950 p-4 rounded-xl border border-indigo-400/30 wrap-any">
-                                ${item.old_changes.map(d => `<li>• ${escapeHtml(d)}</li>`).join('')}
-                            </ul>
-                        ` : ''}
-                    </div>
-                `).join('');
-            } catch {}
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
         }
     </script>
 </body>
