@@ -49,41 +49,49 @@
 
         .wrap-any { overflow-wrap: anywhere; word-break: break-word; }
 
-        /* EKRAN PRZEJŚCIOWY W STYLU TUTORIALA */
-        #entry-wipe {
+        /* WARSTWA PRZEWODNIKA NAD PRAWDZIWĄ STRONĄ */
+        #guide-layer {
             position: fixed;
             inset: 0;
-            z-index: 90;
-            background: rgba(9, 13, 22, 0.92);
-            backdrop-filter: blur(10px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-            transition: opacity 0.32s ease, visibility 0.32s ease;
+            z-index: 80;
+            background: rgba(7, 10, 18, 0.72);
+            backdrop-filter: blur(2px);
+            transition: opacity 0.25s ease, visibility 0.25s ease;
         }
-        #entry-wipe.open {
+        #guide-layer.hidden-guide {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
         }
 
-        .tour-frame {
-            background: #121826;
-            border: 1px solid #2b3854;
-            box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(132, 204, 22, 0.12);
+        .guide-lifted {
+            position: relative !important;
+            z-index: 85 !important;
+            box-shadow:
+                0 0 0 3px #a3e635,
+                0 0 28px rgba(163, 230, 53, 0.55),
+                0 18px 40px rgba(0, 0, 0, 0.75) !important;
+            border-radius: 1rem !important;
+            background-color: #161f33 !important;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
         }
 
-        .tour-spot {
-            background: #172033;
-            border: 1.5px solid rgba(163, 230, 53, 0.72);
-            box-shadow: 0 0 24px -6px rgba(163, 230, 53, 0.28);
+        .guide-callout {
+            position: fixed;
+            z-index: 90;
+            width: min(430px, calc(100vw - 24px));
+            background: rgba(15, 22, 36, 0.96);
+            border: 1.5px solid rgba(163, 230, 53, 0.85);
+            box-shadow: 0 22px 50px -12px rgba(0, 0, 0, 0.9), 0 0 26px -6px rgba(163, 230, 53, 0.35);
+            border-radius: 1.25rem;
+            padding: 1rem 1.1rem;
+            transition: top 0.25s ease, left 0.25s ease, bottom 0.25s ease, right 0.25s ease;
         }
 
-        .tour-popover {
-            background: #101622;
-            border: 1.5px solid rgba(163, 230, 53, 0.8);
-            box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.85), 0 0 28px -8px rgba(163, 230, 53, 0.35);
+        .guide-next-fab {
+            position: fixed;
+            z-index: 92;
+            transition: top 0.25s ease, left 0.25s ease, bottom 0.25s ease, right 0.25s ease, transform 0.18s ease;
         }
 
         .tile-card {
@@ -133,7 +141,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #entry-wipe, .tile-card, .read-card, .modal-backdrop, .modal-panel {
+            #guide-layer, .guide-callout, .guide-next-fab, .guide-lifted, .tile-card, .read-card, .modal-backdrop, .modal-panel {
                 transition: none !important;
             }
         }
@@ -141,55 +149,22 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-lime-300 selection:text-slate-950">
 
-    <!-- EKRAN PRZEJŚCIOWY: WPROWADZENIE KROK PO KROKU (4 EKRANY / SS) -->
-    <div id="entry-wipe" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-        <div class="tour-frame w-full max-w-3xl rounded-3xl p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto">
-            <!-- Górny pasek samouczka -->
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-lsc-line pb-4">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img src="logolsc.png" alt="Logo LSC" class="w-11 h-11 rounded-2xl border border-lime-300/35 object-cover flex-shrink-0" onerror="this.style.display='none'">
-                    <div class="min-w-0">
-                        <div class="text-[11px] font-mono font-semibold text-lime-300">WPROWADZENIE DLA PRAKTYKANTA • OSLO RP</div>
-                        <div class="font-display text-base sm:text-lg font-bold text-white truncate">Los Santos Customs — Przewodnik startowy</div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span id="tour-step-badge" class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/35">KROK 1/4</span>
-                    <button type="button" onclick="enterSite()" class="px-3 py-1.5 rounded-xl bg-lsc-elevated hover:bg-lsc-bg border border-lsc-line text-xs text-slate-300 hover:text-white cursor-pointer transition">
-                        Pomiń
-                    </button>
-                </div>
+    <!-- PRZEWODNIK PO STRONIE (PODŚWIETLA PRAWDZIWE ELEMENTY) -->
+    <div id="guide-layer" aria-live="polite">
+        <div id="guide-callout" class="guide-callout space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <span id="guide-badge" class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-400/20 text-lime-300 border border-lime-400/40">1 / 4</span>
+                <button type="button" onclick="stopGuide()" class="text-xs text-slate-400 hover:text-white cursor-pointer flex items-center gap-1">
+                    <span>Zamknij</span>
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-
-            <!-- Kropki postępu -->
-            <div id="tour-dots" class="grid grid-cols-4 gap-2"></div>
-
-            <!-- Podświetlony obszar (4 podglądy / karty) -->
-            <div id="tour-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-            <!-- Dymek / karta opisu aktywnego kroku -->
-            <div class="tour-popover rounded-2xl p-4 sm:p-5 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 id="tour-title" class="font-display text-base sm:text-lg font-bold text-white"></h2>
-                    <span id="tour-ack-pill" class="hidden font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
-                        <i class="fa-solid fa-check mr-1"></i>Zapoznany
-                    </span>
-                </div>
-                <p id="tour-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-
-                <!-- Przycisk zapoznania się -->
-                <div id="tour-ack-row" class="pt-1 flex flex-wrap items-center justify-between gap-3">
-                    <span class="text-xs text-slate-400">Kliknij „Zapoznałem się”, aby odblokować przycisk „Kolejny”.</span>
-                    <button type="button" id="tour-ack-btn" onclick="acknowledgeStep()" class="px-4 py-2 rounded-xl bg-lsc-elevated hover:bg-lsc-bg border border-lime-400/45 text-xs font-semibold text-lime-200 cursor-pointer transition flex items-center gap-2">
-                        <i class="fa-solid fa-check-double"></i>
-                        <span>Zapoznałem się</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Pasek na przycisk "Kolejny" w zmieniającym się położeniu -->
-            <div id="tour-next-bar" class="min-h-[44px] flex items-center justify-end transition-all duration-200"></div>
+            <div id="guide-title" class="font-display text-sm sm:text-base font-bold text-white flex items-center gap-2"></div>
+            <p id="guide-text" class="text-xs text-slate-200 leading-relaxed"></p>
+            <div id="guide-how" class="text-[11px] text-lime-200/90 bg-lime-400/10 border border-lime-400/25 rounded-xl px-3 py-2"></div>
         </div>
+
+        <div id="guide-next-wrap" class="guide-next-fab"></div>
     </div>
 
     <!-- NAGŁÓWEK -->
@@ -210,7 +185,7 @@
             </a>
 
             <!-- WYSZUKIWARKA -->
-            <div class="relative w-full sm:w-72 md:w-80 order-3 sm:order-2">
+            <div id="target-search" class="relative w-full sm:w-72 md:w-80 order-3 sm:order-2">
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="search" id="global-search" autocomplete="off" placeholder="Szukaj zasady, ceny, rangi..." class="w-full bg-lsc-surface border border-lsc-line rounded-xl pl-9 pr-10 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-300/60 transition">
@@ -220,7 +195,7 @@
             </div>
 
             <!-- AKCJE -->
-            <div class="flex items-center gap-2 order-2 sm:order-3">
+            <div id="target-top-actions" class="flex items-center gap-2 order-2 sm:order-3">
                 <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 transition text-xs font-semibold text-slate-950 flex items-center gap-1.5">
                     <i class="fa-solid fa-calculator"></i>
                     <span>Faktury</span>
@@ -248,9 +223,9 @@
                 </div>
             </div>
             <div class="flex flex-wrap gap-2.5 flex-shrink-0">
-                <button type="button" onclick="openIntro()" class="px-4 py-2.5 rounded-xl bg-lime-400/15 hover:bg-lime-400/25 border border-lime-400/35 text-xs font-semibold text-lime-200 cursor-pointer transition flex items-center gap-2">
-                    <i class="fa-solid fa-circle-play"></i>
-                    <span>Wprowadzenie (4 kroki)</span>
+                <button type="button" onclick="startGuide()" class="px-4 py-2.5 rounded-xl bg-lime-400/15 hover:bg-lime-400/25 border border-lime-400/35 text-xs font-semibold text-lime-200 cursor-pointer transition flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Pokaż co gdzie jest</span>
                 </button>
                 <button type="button" onclick="openModal('announcements')" class="px-4 py-2.5 rounded-xl bg-sky-400/10 hover:bg-sky-400/20 border border-sky-400/30 text-xs font-semibold text-sky-200 cursor-pointer transition flex items-center gap-2">
                     <i class="fa-solid fa-bell"></i>
@@ -260,7 +235,7 @@
         </section>
 
         <!-- MODUŁY -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <section id="target-tiles" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
             <button type="button" onclick="openModal('rules')" class="tile-card rounded-2xl p-5 text-left cursor-pointer space-y-3 group">
                 <div class="flex items-center justify-between">
@@ -327,7 +302,7 @@
                 </div>
             </button>
 
-            <a href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="tile-card rounded-2xl p-5 text-left space-y-3 group">
+            <a id="target-calc-tile" href="https://keshy-devs.github.io/lsc.OSLORP.Faktury-botby.keshy/" target="_blank" rel="noopener" class="tile-card rounded-2xl p-5 text-left space-y-3 group">
                 <div class="flex items-center justify-between">
                     <span class="w-9 h-9 rounded-xl bg-sky-400/12 border border-sky-400/25 flex items-center justify-center text-sky-300">
                         <i class="fa-solid fa-calculator text-sm"></i>
@@ -343,7 +318,7 @@
         </section>
 
         <!-- NAJNOWSZE OGŁOSZENIE -->
-        <section class="rounded-2xl bg-lsc-surface/85 border border-lsc-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section id="target-ann-bar" class="rounded-2xl bg-lsc-surface/85 border border-lsc-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1">
                 <div class="flex items-center gap-2 text-xs text-sky-300 font-medium">
                     <i class="fa-solid fa-bullhorn"></i>
@@ -385,60 +360,45 @@
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
 
-        /* 4 EKRANY / KARTY WPROWADZENIA W STYLU SAMOUCZKA */
-        const TOUR_STEPS = [
+        /* KROKI WSKAZUJĄCE KONKRETNE ELEMENTY NA STRONIE */
+        const GUIDE_STEPS = [
             {
-                badge: 'KROK 1/4',
-                title: 'Kalkulator faktur, FullTune, zniżki i bony',
-                desc: 'W kalkulatorze faktur policzysz zlecenia bez pomyłki. Pamiętaj: FullTune to silnik, hamulce, skrzynia biegów i turbo. Wizualki oraz zawieszenie liczymy osobno poza FullTune (zawsze pytaj klienta o zawieszenie). Bierzesz największą zniżkę (frakcja lub firma), zniżek nie łączysz z bonami, a bon na FT + wizualki liczysz osobno i łączysz w jedną fakturę.',
-                nextAlign: 'justify-end',
-                tiles: [
-                    { code: 'SS 1 • KALKULATOR', title: 'Obliczanie faktur', text: 'Szybkie liczenie zleceń i faktur LSC w przeglądarce.' },
-                    { code: 'SS 2 • FULLTUNE', title: 'Silnik • Hamulce • Skrzynia • Turbo', text: 'Tylko te elementy wchodzą w skład FullTune.' },
-                    { code: 'SS 3 • WIZUALKI', title: 'Poza FullTune (osobno)', text: 'Modyfikacje wizualne i zawieszenie liczone oddzielnie.' },
-                    { code: 'SS 4 • ZNIŻKI & BONY', title: 'Bez łączenia zniżek z bonami', text: 'Największa zniżka; FT + wizualki łączone w jedną fakturę.' }
-                ]
+                targetId: 'target-calc-tile',
+                title: 'Kalkulator faktur i zasady liczenia',
+                text: 'Tu odpalisz kalkulator faktur LSC. FullTune to tylko silnik, hamulce, skrzynia biegów i turbo. Wizualki i zawieszenie liczysz osobno poza FT (zawsze pytaj o zawieszenie). Bierzesz największą zniżkę, nie łączysz zniżek z bonami, a bon na FT + wizualki liczysz osobno i łączysz w 1 fakturę.',
+                how: 'Jak zrobić: kliknij podświetlony kafelek „Obliczanie faktur” lub przycisk „Faktury” w górnym menu.',
+                calloutPos: { top: '120px', left: '24px' },
+                nextPos: { bottom: '28px', right: '28px' }
             },
             {
-                badge: 'KROK 2/4',
-                title: 'Wyposażenie na służbie, faktury i raporty',
-                desc: 'Na służbie musisz mieć odpowiedni ubiór, GPS oraz plakietkę z numerem odznaki. Zakaz maski (poza zarządem) i nielegalnych rzeczy. Fakturę wystawiasz po zleceniu bezpośrednio w nim. Po służbie uzupełniasz raport oraz obowiązkowo wpisujesz „sumę all” (godziny z tygodnia – resetuje się co tydzień).',
-                nextAlign: 'justify-start',
-                tiles: [
-                    { code: 'SS 1 • STRÓJ I GPS', title: 'Strój + GPS + odznaka', text: 'Bez maski na warsztacie i bez nielegalnych przedmiotów.' },
-                    { code: 'SS 2 • FAKTURA', title: 'Bezpośrednio w zleceniu', text: 'Zakaz wpisywania przypadkowych słów.' },
-                    { code: 'SS 3 • RAPORT', title: 'Po każdej służbie', text: 'Brak raportu = brak wypłaty lub lota.' },
-                    { code: 'SS 4 • SUMA ALL', title: 'Obowiązkowa co tydzień', text: 'Brak sumy all = brak wypłaty.' }
-                ]
+                targetId: 'target-tiles',
+                title: 'Test (po 4h), służba, raporty i cennik',
+                text: 'W kafelkach masz: Regulamin (1–35), Test na młodszego (obowiązek po 4h u @🔧・Majster+, 6+6 pytań + faktura, 3 błędy / 3 próby co 24h), Statusy i C8 oraz FullTune, zniżki i bony (strój, GPS, plakietka bez maski, raport + obowiązkowa „suma all” co tydzień).',
+                how: 'Jak zrobić: kliknij dowolny kafelek, żeby otworzyć odpowiedni dział.',
+                calloutPos: { top: '88px', right: '24px' },
+                nextPos: { bottom: '28px', left: '28px' }
             },
             {
-                badge: 'KROK 3/4',
-                title: 'Test na młodszego mechanika (obowiązek po 4h)',
-                desc: 'Każdy @🔧・Praktykant po wyrobieniu 4h ma obowiązek podejść do testu na młodszego mechanika (może go przeprowadzić każdy od rangi @🔧・Majster). Test składa się z 6 pytań z regulaminu, 6 pytań z wiedzy ogólnej oraz faktury do podliczenia. Max 3 błędy, max 3 podejścia co 24h – 3. niezdanie = LOTA.',
-                nextAlign: 'justify-center',
-                tiles: [
-                    { code: 'SS 1 • WYMÓG 4H', title: 'Obowiązek po 4 godzinach', text: 'Bez testu nie ma awansu na Młodszego Mechanika.' },
-                    { code: 'SS 2 • EGZAMINATOR', title: 'Od rangi @🔧・Majster', text: 'Zapisz się na test po wyrobieniu godzin.' },
-                    { code: 'SS 3 • ZAKRES TESTU', title: '6 regulamin + 6 wiedza ogólna', text: 'Do tego dochodzi faktura do podliczenia.' },
-                    { code: 'SS 4 • PODEJŚCIA', title: 'Max 3 błędy • 3 próby co 24h', text: 'Trzecie oblanie kończy się lotą.' }
-                ]
+                targetId: 'target-search',
+                title: 'Szybka wyszukiwarka na górze',
+                text: 'Nie musisz przeklikiwać wszystkiego ręcznie — wpisz słowo kluczowe (np. nitro, tazer, urlop, suma all, 14) albo numer punktu regulaminu.',
+                how: 'Jak zrobić: kliknij pasek wyszukiwania lub wciśnij „/” na klawiaturze.',
+                calloutPos: { top: '115px', left: '50%' },
+                centerCallout: true,
+                nextPos: { top: '96px', right: '28px' }
             },
             {
-                badge: 'KROK 4/4',
-                title: 'Poradnik po stronie — jak z niej korzystać',
-                desc: 'Po wejściu na stronę kliknij dowolny kafelek, aby otworzyć Regulamin (1–35), Test, Statusy i Code 8, FullTune/zniżki/bony albo Cennik i bazarek. Wyszukiwarka na górze (skrót „/”) szybko znajduje hasła, a „ESC” zamyka otwarte okna.',
-                nextAlign: 'justify-between',
-                tiles: [
-                    { code: 'SS 1 • KAFELKI', title: 'Czytelne okna (modale)', text: 'Każdy dział otwiera się w osobnym panelu.' },
-                    { code: 'SS 2 • SZUKAJKA (/)', title: 'Szybkie wyszukiwanie', text: 'Wpisz numer punktu, cenę, status lub hasło.' },
-                    { code: 'SS 3 • OGŁOSZENIA', title: 'Komunikaty zarządu', text: 'Sprawdzaj bieżące ogłoszenia na dole i w panelu.' },
-                    { code: 'SS 4 • GOTOWE', title: 'Możesz wejść do centrum', text: 'Po kliknięciu „Wejdź do strony” otworzysz pełny panel.' }
-                ]
+                targetId: 'target-ann-bar',
+                title: 'Najnowsze ogłoszenia zarządu',
+                text: 'Na samym dole widzisz świeży wpis od zarządu. Możesz też przejść do pełnej listy ogłoszeń lub generatora ogłoszeń.',
+                how: 'Jak zrobić: kliknij „Zobacz wszystkie” albo „Ogłoszenia” na górze, a po kliknięciu „Gotowe” wejdziesz normalnie na stronę.',
+                calloutPos: { bottom: '110px', right: '24px' },
+                nextPos: { top: '96px', left: '28px' }
             }
         ];
 
-        let currentTourStep = 0;
-        let acknowledgedSteps = [false, false, false, false];
+        let guideIndex = 0;
+        let guideActive = true;
 
         const RULES = [
             "Zakaz posiadania nielegalnych przedmiotów. Obowiązuje całkowity zakaz posiadania wszelkich nielegalnych przedmiotów na służbie.",
@@ -521,99 +481,73 @@
         let highlightedIdx = null;
 
         document.addEventListener('DOMContentLoaded', () => {
-            renderTourStep();
+            renderGuideStep();
             initSearch();
             fetchAnnouncements();
         });
 
-        function renderTourStep() {
-            const step = TOUR_STEPS[currentTourStep];
-            const isAck = acknowledgedSteps[currentTourStep];
-            const isLast = currentTourStep === TOUR_STEPS.length - 1;
+        function clearLifted() {
+            document.querySelectorAll('.guide-lifted').forEach(el => el.classList.remove('guide-lifted'));
+        }
 
-            document.getElementById('tour-step-badge').textContent = step.badge;
-            document.getElementById('tour-title').textContent = step.title;
-            document.getElementById('tour-desc').textContent = step.desc;
+        function renderGuideStep() {
+            const layer = document.getElementById('guide-layer');
+            if (!guideActive) {
+                clearLifted();
+                layer.classList.add('hidden-guide');
+                return;
+            }
+            layer.classList.remove('hidden-guide');
+            clearLifted();
 
-            document.getElementById('tour-dots').innerHTML = TOUR_STEPS.map((s, idx) => {
-                const active = idx === currentTourStep;
-                const done = acknowledgedSteps[idx];
-                const cls = active
-                    ? 'bg-lime-400/20 border-lime-400 text-lime-200'
-                    : done
-                        ? 'bg-emerald-400/12 border-emerald-400/35 text-emerald-300'
-                        : 'bg-lsc-bg/60 border-lsc-line text-slate-500';
-                return `<button type="button" onclick="goTourStep(${idx})" class="py-1.5 px-2 rounded-xl border text-[11px] font-mono font-semibold cursor-pointer transition truncate ${cls}">${s.badge}</button>`;
-            }).join('');
+            const step = GUIDE_STEPS[guideIndex];
+            const isLast = guideIndex === GUIDE_STEPS.length - 1;
+            const target = document.getElementById(step.targetId);
 
-            document.getElementById('tour-preview-grid').innerHTML = step.tiles.map((t, idx) => {
-                const spot = idx === 0 || (currentTourStep === 1 && idx === 3) || (currentTourStep === 2 && idx === 2) || (currentTourStep === 3 && idx === 1);
-                return `
-                    <div class="rounded-2xl p-3.5 space-y-1 transition ${spot ? 'tour-spot' : 'bg-lsc-bg/70 border border-lsc-line'}">
-                        <div class="font-mono text-[10px] font-bold ${spot ? 'text-lime-300' : 'text-amber-300/80'}">${esc(t.code)}</div>
-                        <div class="font-semibold text-xs sm:text-sm text-white">${esc(t.title)}</div>
-                        <p class="text-[11px] sm:text-xs text-slate-300 leading-snug">${esc(t.text)}</p>
-                    </div>
-                `;
-            }).join('');
+            if (target) {
+                target.classList.add('guide-lifted');
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
 
-            document.getElementById('tour-ack-pill').classList.toggle('hidden', !isAck);
-            const ackBtn = document.getElementById('tour-ack-btn');
-            ackBtn.innerHTML = isAck
-                ? '<i class="fa-solid fa-check"></i><span>Zapoznany</span>'
-                : '<i class="fa-solid fa-check-double"></i><span>Zapoznałem się</span>';
-            ackBtn.className = isAck
-                ? 'px-4 py-2 rounded-xl bg-emerald-400/15 border border-emerald-400/40 text-xs font-semibold text-emerald-300 cursor-pointer transition flex items-center gap-2'
-                : 'px-4 py-2 rounded-xl bg-lsc-elevated hover:bg-lsc-bg border border-lime-400/50 text-xs font-semibold text-lime-200 cursor-pointer transition flex items-center gap-2';
+            document.getElementById('guide-badge').textContent = `${guideIndex + 1} / ${GUIDE_STEPS.length}`;
+            document.getElementById('guide-title').innerHTML = `<i class="fa-solid fa-location-crosshairs text-lime-300"></i><span>${esc(step.title)}</span>`;
+            document.getElementById('guide-text').textContent = step.text;
+            document.getElementById('guide-how').textContent = step.how;
 
-            const nextBar = document.getElementById('tour-next-bar');
-            nextBar.className = `min-h-[44px] flex items-center ${step.nextAlign} transition-all duration-200`;
+            const callout = document.getElementById('guide-callout');
+            callout.style.top = step.calloutPos.top || 'auto';
+            callout.style.bottom = step.calloutPos.bottom || 'auto';
+            callout.style.left = step.calloutPos.left || 'auto';
+            callout.style.right = step.calloutPos.right || 'auto';
+            callout.style.transform = step.centerCallout ? 'translateX(-50%)' : 'none';
 
-            if (!isAck) {
-                nextBar.innerHTML = `<span class="text-xs text-slate-500 italic">Najpierw kliknij „Zapoznałem się” powyżej…</span>`;
-            } else if (!isLast) {
-                nextBar.innerHTML = `
-                    <button type="button" onclick="nextTourStep()" class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs sm:text-sm font-bold text-slate-950 cursor-pointer shadow-lg transition flex items-center gap-2">
-                        <span>Kolejny</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                `;
-            } else {
-                nextBar.innerHTML = `
-                    <button type="button" onclick="enterSite()" class="px-5 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-xs sm:text-sm font-bold text-slate-950 cursor-pointer shadow-lg transition flex items-center gap-2">
-                        <span>Wejdź na stronę</span>
-                        <i class="fa-solid fa-check"></i>
-                    </button>
-                `;
+            const nextWrap = document.getElementById('guide-next-wrap');
+            nextWrap.style.top = step.nextPos.top || 'auto';
+            nextWrap.style.bottom = step.nextPos.bottom || 'auto';
+            nextWrap.style.left = step.nextPos.left || 'auto';
+            nextWrap.style.right = step.nextPos.right || 'auto';
+
+            nextWrap.innerHTML = !isLast
+                ? `<button type="button" onclick="nextGuideStep()" class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-xs sm:text-sm font-bold text-slate-950 cursor-pointer shadow-xl transition flex items-center gap-2"><span>Kolejny</span><i class="fa-solid fa-arrow-right"></i></button>`
+                : `<button type="button" onclick="stopGuide()" class="px-5 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-xs sm:text-sm font-bold text-slate-950 cursor-pointer shadow-xl transition flex items-center gap-2"><span>Gotowe</span><i class="fa-solid fa-check"></i></button>`;
+        }
+
+        function nextGuideStep() {
+            if (guideIndex < GUIDE_STEPS.length - 1) {
+                guideIndex++;
+                renderGuideStep();
             }
         }
 
-        function acknowledgeStep() {
-            acknowledgedSteps[currentTourStep] = true;
-            renderTourStep();
+        function stopGuide() {
+            guideActive = false;
+            renderGuideStep();
         }
 
-        function nextTourStep() {
-            if (!acknowledgedSteps[currentTourStep]) return;
-            if (currentTourStep < TOUR_STEPS.length - 1) {
-                currentTourStep++;
-                renderTourStep();
-            }
-        }
-
-        function goTourStep(idx) {
-            currentTourStep = idx;
-            renderTourStep();
-        }
-
-        function enterSite() {
-            document.getElementById('entry-wipe')?.classList.add('open');
-        }
-
-        function openIntro() {
-            currentTourStep = 0;
-            renderTourStep();
-            document.getElementById('entry-wipe')?.classList.remove('open');
+        function startGuide() {
+            guideIndex = 0;
+            guideActive = true;
+            renderGuideStep();
         }
 
         function formatRuleCard(ruleText, index) {
@@ -639,10 +573,11 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key === '/' && document.activeElement !== input) {
                     e.preventDefault();
+                    stopGuide();
                     input.focus();
                 } else if (e.key === 'Escape') {
                     closeModal();
-                    enterSite();
+                    stopGuide();
                     box.classList.add('hidden');
                 }
             });
@@ -697,6 +632,7 @@
         }
 
         function openModal(type) {
+            stopGuide();
             const backdrop = document.getElementById('lsc-modal');
             const titleEl = document.getElementById('modal-title');
             const bodyEl = document.getElementById('modal-body');
