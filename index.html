@@ -47,6 +47,28 @@
             overflow-x: hidden;
         }
 
+        /* ESTETYCZNY SCROLLBAR W MOTYWIE LSC */
+        .custom-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: #4c2d7a #100a1c;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #100a1c;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #4c2d7a;
+            border-radius: 999px;
+            border: 1px solid #25153d;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #dc2626;
+        }
+
         .wrap-any { overflow-wrap: anywhere; word-break: break-word; }
 
         /* WARSTWA PRZEWODNIKA */
@@ -80,12 +102,12 @@
         .guide-callout {
             position: fixed;
             z-index: 90;
-            width: min(390px, calc(100vw - 24px));
+            width: min(360px, calc(100vw - 24px));
             background: #120c1e;
             border: 1px solid #dc2626;
             box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.95), 0 0 20px -6px rgba(220, 38, 38, 0.45);
             border-radius: 1rem;
-            padding: 1rem 1.1rem;
+            padding: 0.95rem 1.05rem;
             transition: top 0.22s ease, left 0.22s ease;
         }
 
@@ -185,7 +207,7 @@
                     <input type="search" id="global-search" autocomplete="off" placeholder="Szukaj zasady, ceny, rangi..." class="w-full bg-lsc-surface border border-lsc-line rounded-xl pl-9 pr-10 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition">
                     <span class="hidden md:inline-block font-mono text-[10px] text-slate-300 bg-lsc-bg border border-lsc-line rounded px-1.5 py-0.5 absolute right-2.5 top-1/2 -translate-y-1/2">/</span>
                 </div>
-                <div id="search-results" class="hidden absolute left-0 right-0 mt-2 bg-lsc-surface border border-lsc-line rounded-2xl shadow-2xl max-h-80 overflow-y-auto z-50 p-1.5 space-y-1"></div>
+                <div id="search-results" class="custom-scroll hidden absolute left-0 right-0 mt-2 bg-lsc-surface border border-lsc-line rounded-2xl shadow-2xl max-h-80 overflow-y-auto z-50 p-1.5 space-y-1"></div>
             </div>
 
             <!-- AKCJE -->
@@ -346,7 +368,7 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+            <div id="modal-body" class="custom-scroll p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
         </div>
     </div>
 
@@ -354,33 +376,34 @@
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
 
+        /* KRÓTKIE ZAJAWKI WPROWADZAJĄCE */
         const GUIDE_STEPS = [
             {
                 targetId: 'target-calc-tile',
-                title: 'Kalkulator faktur i zasady liczenia',
-                text: 'Tu odpalisz kalkulator faktur LSC. FullTune to tylko silnik, hamulce, skrzynia biegów i turbo. Wizualki i zawieszenie liczysz osobno poza FT (zawsze pytaj o zawieszenie). Bierzesz największą zniżkę, nie łączysz zniżek z bonami, a bon na FT + wizualki liczysz osobno i łączysz w 1 fakturę.',
-                how: 'Kliknij kafelek „Obliczanie faktur” albo przycisk „Faktury” u góry.',
+                title: 'Kalkulator faktur',
+                text: 'Szybki dostęp do kalkulatora zleceń i faktur LSC — szczegóły rozliczeń znajdziesz w zakładce „FullTune, zniżki i bony”.',
+                how: 'Kliknij kafelek lub przycisk „Faktury” u góry.',
                 side: 'left'
             },
             {
                 targetId: 'target-tiles',
-                title: 'Test (po 4h), służba, raporty i cennik',
-                text: 'W kafelkach masz: Regulamin (1–35), Test na młodszego (obowiązek po 4h u @🔧・Majster+, 6+6 pytań + faktura, 3 błędy / 3 próby co 24h), Statusy i C8 oraz FullTune, zniżki i bony (strój, GPS, plakietka bez maski, raport + obowiązkowa „suma all”).',
-                how: 'Kliknij dowolny kafelek, żeby otworzyć dany dział.',
+                title: 'Strefa wiedzy i kafelki',
+                text: 'Tu masz regulamin, info o teście na młodszego, statusy/C8, zasady pracy oraz cennik z bazarkiem.',
+                how: 'Kliknij wybrany kafelek, żeby otworzyć sekcję.',
                 side: 'top'
             },
             {
                 targetId: 'target-search',
-                title: 'Szybka wyszukiwarka na górze',
-                text: 'Nie przeklikuj wszystkiego ręcznie — wpisz hasło (np. nitro, tazer, urlop, suma all, 14) albo numer punktu regulaminu.',
-                how: 'Kliknij pasek wyszukiwania lub wciśnij „/” na klawiaturze.',
+                title: 'Wyszukiwarka',
+                text: 'Wpisz hasło albo numer punktu, żeby szybko wyszukać potrzebną informację.',
+                how: 'Kliknij pasek lub wciśnij „/”.',
                 side: 'bottom'
             },
             {
                 targetId: 'target-ann-bar',
-                title: 'Najnowsze ogłoszenia zarządu',
-                text: 'Na dole widzisz najnowszy wpis od zarządu. Możesz też przejść do pełnej listy ogłoszeń lub generatora.',
-                how: 'Kliknij „Zobacz wszystkie” albo „Ogłoszenia” na górze.',
+                title: 'Ogłoszenia',
+                text: 'Podgląd najnowszego ogłoszenia zarządu oraz przejście do reszty wpisów.',
+                how: 'Kliknij „Zobacz wszystkie” lub „Gotowe”, aby wejść na stronę.',
                 side: 'top'
             }
         ];
@@ -488,8 +511,8 @@
             const vw = window.innerWidth;
             const vh = window.innerHeight;
             const t = target.getBoundingClientRect();
-            const cw = callout.offsetWidth || 380;
-            const ch = callout.offsetHeight || 220;
+            const cw = callout.offsetWidth || 350;
+            const ch = callout.offsetHeight || 190;
             const gap = 16;
 
             let left = t.left + (t.width - cw) / 2;
