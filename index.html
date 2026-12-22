@@ -53,16 +53,18 @@
             position: fixed;
             inset: 0;
             z-index: 90;
-            background: #0f1420;
+            background: rgba(15, 20, 32, 0.96);
+            backdrop-filter: blur(8px);
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
-            pointer-events: none;
+            padding: 1rem;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
         }
         #entry-wipe.open {
             opacity: 0;
             visibility: hidden;
+            pointer-events: none;
         }
 
         .tile-card {
@@ -120,13 +122,45 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-300 selection:text-slate-950">
 
-    <!-- EKRAN STARTOWY -->
-    <div id="entry-wipe" aria-hidden="true">
-        <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-lsc-surface border border-lsc-line shadow-xl">
-            <img src="logolsc.png" alt="" class="w-10 h-10 rounded-xl object-cover" onerror="this.style.display='none'">
-            <div>
-                <div class="text-[11px] font-medium text-amber-300/90">Oslo RP</div>
-                <div class="font-display text-lg font-bold text-white">Los Santos Customs</div>
+    <!-- EKRAN PRZEJŚCIOWY / WPROWADZENIE DLA NOWYCH PRAKTYKANTÓW -->
+    <div id="entry-wipe" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+        <div class="w-full max-w-2xl rounded-3xl bg-lsc-surface border border-lsc-line p-5 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 border-b border-lsc-line pb-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="logolsc.png" alt="Logo LSC" class="w-12 h-12 rounded-2xl border border-amber-300/35 object-cover flex-shrink-0" onerror="this.style.display='none'">
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-mono font-semibold text-emerald-300">Oslo RP • Strefa Praktykanta</div>
+                        <h2 id="intro-title" class="font-display text-lg sm:text-xl font-bold text-white truncate">Wprowadzenie — co i jak na start</h2>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex font-mono text-[11px] px-2.5 py-1 rounded-lg bg-amber-300/12 text-amber-200 border border-amber-300/25 flex-shrink-0">@🔧・Praktykant</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-[13px]">
+                <div class="read-item rounded-2xl p-3.5 space-y-1">
+                    <div class="font-mono text-[11px] font-bold text-amber-300">1. CO I JAK NA SŁUŻBIE</div>
+                    <p class="text-slate-200 leading-relaxed">Ubierz strój służbowy, GPS oraz plakietkę z odznaką. Nie zakładaj maski i nie trzymaj nielegalnych rzeczy. Faktury wystawiaj od razu w zleceniu, a po służbie wpisz raport + <strong>„sumę all”</strong>.</p>
+                </div>
+                <div class="read-item rounded-2xl p-3.5 space-y-1">
+                    <div class="font-mono text-[11px] font-bold text-sky-300">2. TEST PO 4 GODZINACH</div>
+                    <p class="text-slate-200 leading-relaxed">Po wyrobieniu <strong>4h</strong> musisz zdać test na młodszego mechanika (od rangi Majster): <strong>6 pytań z regulaminu + 6 pytań z wiedzy ogólnej + faktura</strong>. Max 3 błędy, 3 podejścia co 24h.</p>
+                </div>
+                <div class="read-item rounded-2xl p-3.5 space-y-1">
+                    <div class="font-mono text-[11px] font-bold text-emerald-300">3. JAK DZIAŁA STRONA</div>
+                    <p class="text-slate-200 leading-relaxed">Klikaj kafelki, żeby otwierać okna z zasadami i cennikiem. Użyj <code class="text-white">/</code>, żeby szybko wyszukać hasło, a <code class="text-white">ESC</code>, żeby zamknąć okno.</p>
+                </div>
+                <div class="read-item rounded-2xl p-3.5 space-y-1">
+                    <div class="font-mono text-[11px] font-bold text-amber-300">4. FAKTURY I OGŁOSZENIA</div>
+                    <p class="text-slate-200 leading-relaxed">Na górze strony masz szybki skrót do kalkulatora <strong>Faktur</strong> oraz panelu <strong>Ogłoszeń</strong> zarządu. Pamiętaj: brak raportu lub sumy all = brak wypłaty.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                <span class="text-xs text-slate-400">Wskazówka: przed testem na młodszego przejrzyj Regulamin (1–35) i Statusy.</span>
+                <button type="button" onclick="enterSite()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-xs sm:text-sm font-bold text-slate-950 cursor-pointer transition flex items-center justify-center gap-2 flex-shrink-0">
+                    <span>Przejdź do strony</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
             </div>
         </div>
     </div>
@@ -187,9 +221,9 @@
                 </div>
             </div>
             <div class="flex flex-wrap gap-2.5 flex-shrink-0">
-                <button type="button" onclick="openModal('exam')" class="px-4 py-2.5 rounded-xl bg-amber-300/15 hover:bg-amber-300/25 border border-amber-300/35 text-xs font-semibold text-amber-200 cursor-pointer transition flex items-center gap-2">
-                    <i class="fa-solid fa-clipboard-check"></i>
-                    <span>Test na młodszego</span>
+                <button type="button" onclick="openIntro()" class="px-4 py-2.5 rounded-xl bg-emerald-400/12 hover:bg-emerald-400/20 border border-emerald-400/30 text-xs font-semibold text-emerald-200 cursor-pointer transition flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Wprowadzenie</span>
                 </button>
                 <button type="button" onclick="openModal('announcements')" class="px-4 py-2.5 rounded-xl bg-sky-400/10 hover:bg-sky-400/20 border border-sky-400/30 text-xs font-semibold text-sky-200 cursor-pointer transition flex items-center gap-2">
                     <i class="fa-solid fa-bell"></i>
@@ -223,7 +257,7 @@
                 </div>
                 <div class="space-y-1">
                     <h2 class="font-display text-lg font-bold text-white">Test na młodszego</h2>
-                    <p class="text-xs text-slate-400 leading-relaxed">Obowiązek po 4h, 5+5 pytań, faktura i zasady podejść.</p>
+                    <p class="text-xs text-slate-400 leading-relaxed">Obowiązek po 4h, 6+6 pytań, faktura i zasady podejść.</p>
                 </div>
             </button>
 
@@ -326,7 +360,7 @@
 
         const RULES = [
             "Zakaz posiadania nielegalnych przedmiotów. Obowiązuje całkowity zakaz posiadania wszelkich nielegalnych przedmiotów na służbie.",
-            "Ubiór i wyposażenie na służbie. Na terenie warsztatu każdy mechanik zobowiązany jest do noszenia odpowiedniego ubioru, GPS-a, bodycama oraz plakietki z numerem odznaki.",
+            "Ubiór i wyposażenie na służbie. Na terenie warsztatu każdy mechanik zobowiązany jest do noszenia odpowiedniego ubioru, GPS-a oraz plakietki z numerem odznaki.",
             "Degradacja w przypadku młodszego mechanika. Po degradacji z rangi @🔧・Młodszy Mechanik jedyną formą awansu jest odebranie go za 2 plusy.",
             "Wykonywanie poleceń. Obowiązek stosowania się do poleceń zarządu.",
             "Naprawy poza służbą. Nie wchodzisz na służbę tylko po to, aby naprawić własny pojazd. Złamanie tego przepisu skutkuje minusem.",
@@ -405,12 +439,17 @@
         let highlightedIdx = null;
 
         document.addEventListener('DOMContentLoaded', () => {
-            requestAnimationFrame(() => {
-                setTimeout(() => document.getElementById('entry-wipe')?.classList.add('open'), 150);
-            });
             initSearch();
             fetchAnnouncements();
         });
+
+        function enterSite() {
+            document.getElementById('entry-wipe')?.classList.add('open');
+        }
+
+        function openIntro() {
+            document.getElementById('entry-wipe')?.classList.remove('open');
+        }
 
         function formatRuleCard(ruleText, index) {
             const dotIdx = ruleText.indexOf('.');
@@ -438,6 +477,7 @@
                     input.focus();
                 } else if (e.key === 'Escape') {
                     closeModal();
+                    enterSite();
                     box.classList.add('hidden');
                 }
             });
@@ -466,7 +506,7 @@
                     matches.push({ badge: 'FullTune & Wizualki', sub: 'Skład FullTune, wizualki liczone osobno, zniżki i bony', modal: 'procedures', highlight: null });
                 }
                 if ('test młodszy praktykant 4h majster niezdane lota'.split(' ').some(w => q.includes(w))) {
-                    matches.push({ badge: 'Test na młodszego', sub: 'Zasady podejścia, 4h, pytania + faktura, 3 podejścia', modal: 'exam', highlight: null });
+                    matches.push({ badge: 'Test na młodszego', sub: 'Zasady podejścia, 4h, 6+6 pytań + faktura, 3 podejścia', modal: 'exam', highlight: null });
                 }
 
                 box.innerHTML = matches.length
@@ -511,8 +551,8 @@
                         <div class="read-card rounded-2xl p-4 space-y-2">
                             <div class="text-xs font-semibold uppercase tracking-wide text-sky-300">Skład testu</div>
                             <ul class="space-y-1.5 text-slate-200">
-                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span><span>5 pytań z regulaminu</span></li>
-                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span><span>5 pytań z wiedzy o mechaniku na serwerze</span></li>
+                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span><span>6 pytań z regulaminu</span></li>
+                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span><span>6 pytań z wiedzy ogólnej</span></li>
                                 <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span><span>faktura do podliczenia</span></li>
                             </ul>
                         </div>
