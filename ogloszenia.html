@@ -74,11 +74,16 @@
                         <span class="font-display slant font-bold text-lg text-white uppercase truncate">OGŁOSZENIA ZARZĄDU</span>
                         <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35">DISCORD + HUB</span>
                     </div>
-                    <p class="text-xs text-slate-400 truncate">Weryfikacja zarządu i publikacja ogłoszeń</p>
+                    <p class="text-xs text-slate-400 truncate">Weryfikacja zarządu, różne typy info i statystyki głównej</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="px-3 py-2 rounded-xl bg-lsc-surface border border-lsc-line text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-eye text-amber-400"></i>
+                    <span class="text-slate-400 hidden sm:inline">Główna:</span>
+                    <span id="header-main-views" class="font-mono font-bold text-white">0</span>
+                </div>
                 <a href="index.html" class="px-3.5 py-2 rounded-xl bg-lsc-elevated hover:bg-lsc-surface border border-lsc-line text-xs font-bold text-slate-200 transition flex items-center gap-2">
                     <i class="fa-solid fa-arrow-left text-amber-400"></i>
                     <span>Centrum LSC</span>
@@ -99,7 +104,7 @@
                 <div class="space-y-1">
                     <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/35 uppercase">Panel Zarządu</span>
                     <h1 class="font-display slant text-2xl font-bold text-white uppercase pt-1">Weryfikacja Zarządu</h1>
-                    <p class="text-xs text-slate-400">Zaloguj się przez Discorda, aby wysyłać ogłoszenia.</p>
+                    <p class="text-xs text-slate-400">Zaloguj się przez Discorda, aby wysyłać ogłoszenia i różne informacje na Hub.</p>
                 </div>
 
                 <div id="auth-error" class="hidden bg-rose-950/85 border border-rose-500/45 rounded-xl p-3 text-xs text-rose-200 text-left space-y-1"></div>
@@ -155,11 +160,40 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-7 panel-card rounded-2xl p-5 sm:p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lsc-line pb-3">
-                        <h2 class="font-display font-bold text-base uppercase text-white">Edytor ogłoszenia</h2>
+                        <div class="flex items-center gap-2">
+                            <h2 id="editor-heading" class="font-display font-bold text-base uppercase text-white">Edytor wpisu / ogłoszenia</h2>
+                            <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden px-2 py-0.5 rounded bg-lsc-bg border border-lsc-line text-[11px] text-slate-300 hover:text-white cursor-pointer">Anuluj edycję</button>
+                        </div>
                         <div class="flex gap-1.5 text-[11px]">
                             <button type="button" onclick="applyPreset('ogolne')" class="px-2.5 py-1 rounded-lg bg-lsc-bg hover:border-cyan-400 border border-lsc-line text-cyan-300 cursor-pointer transition">Ogólne</button>
                             <button type="button" onclick="applyPreset('test')" class="px-2.5 py-1 rounded-lg bg-lsc-bg hover:border-amber-400 border border-lsc-line text-amber-300 cursor-pointer transition">Test na młodszego</button>
                             <button type="button" onclick="applyPreset('c8')" class="px-2.5 py-1 rounded-lg bg-lsc-bg hover:border-rose-400 border border-lsc-line text-rose-300 cursor-pointer transition">Code 8</button>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="editing-id">
+
+                    <!-- TYP WPISU, PRZYPIĘCIE I WYGASANIE NA HUBIE -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-lsc-bg/70 border border-lsc-line rounded-xl p-3">
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-amber-300 mb-1">Typ wpisu (Hub)</label>
+                            <select id="hub-type" class="w-full bg-lsc-surface border border-lsc-line rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                                <option value="ogloszenie">Ogłoszenie</option>
+                                <option value="info">Info / Komunikat</option>
+                                <option value="wazne">Pilne / Ważne</option>
+                                <option value="regulamin">Zmiana regulaminu</option>
+                                <option value="cennik">Zmiana cennika / bonów</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end pb-1">
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                                <input type="checkbox" id="hub-pinned" class="accent-amber-400 w-4 h-4">
+                                <span>Przypnij u góry</span>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Wygasa (opcjonalnie)</label>
+                            <input type="datetime-local" id="hub-expires" class="w-full bg-lsc-surface border border-lsc-line rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-400">
                         </div>
                     </div>
 
@@ -197,7 +231,7 @@
                             <input type="text" id="emb-title" class="w-full bg-lsc-bg border border-lsc-line rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Treść ogłoszenia</label>
+                            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Treść ogłoszenia / informacji</label>
                             <textarea id="emb-desc" rows="5" class="w-full bg-lsc-bg border border-lsc-line rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400 leading-relaxed"></textarea>
                         </div>
                     </div>
@@ -238,7 +272,7 @@
                             Wyślij na Discord
                         </button>
                         <button type="button" onclick="publish('supabase')" class="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-xs uppercase cursor-pointer transition">
-                            Opublikuj na Hubie
+                            <span id="btn-hub-label">Opublikuj na Hubie</span>
                         </button>
                         <button type="button" onclick="publish('both')" class="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 font-bold text-xs uppercase cursor-pointer transition">
                             Discord + Hub
@@ -274,11 +308,11 @@
                     </div>
 
                     <div class="panel-card rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="font-display font-bold text-xs uppercase text-emerald-300">Ogłoszenia w Supabase</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-display font-bold text-xs uppercase text-emerald-300">Wpisy i ogłoszenia w Supabase</span>
                             <button type="button" onclick="loadHubList()" class="text-xs text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-rotate"></i></button>
                         </div>
-                        <div id="hub-list" class="space-y-2 text-xs text-slate-300 max-h-64 overflow-y-auto"></div>
+                        <div id="hub-list" class="space-y-2 text-xs text-slate-300 max-h-72 overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </div>
@@ -294,7 +328,16 @@
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
 
+        const HUB_TYPES = {
+            ogloszenie: { label: 'OGŁOSZENIE', cls: 'bg-amber-400/15 text-amber-300 border-amber-400/35' },
+            info:       { label: 'INFO',       cls: 'bg-cyan-400/15 text-cyan-300 border-cyan-400/35' },
+            wazne:      { label: 'WAŻNE',      cls: 'bg-rose-500/20 text-rose-300 border-rose-500/45' },
+            regulamin:  { label: 'REGULAMIN',  cls: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40' },
+            cennik:     { label: 'CENNIK',     cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' }
+        };
+
         let fields = [];
+        let hubRowsCache = [];
         let previewRaf = null;
 
         function getRedirectUri() {
@@ -327,8 +370,22 @@
                     if (el) el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', schedulePreview, { passive: true });
                 });
 
+            loadMainViewsStat();
             handleAuthCallbackAndSession();
         });
+
+        async function loadMainViewsStat() {
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_page_stats?page_key=eq.main_rules_hub&select=views`, {
+                    headers: { 'apikey': SUPABASE_KEY }
+                });
+                if (!res.ok) return;
+                const rows = await res.json();
+                if (rows.length) {
+                    document.getElementById('header-main-views').textContent = Number(rows[0].views || 0).toLocaleString('pl-PL');
+                }
+            } catch {}
+        }
 
         function startDiscordAuth() {
             const state = Math.random().toString(36).slice(2, 12);
@@ -407,6 +464,7 @@
                 document.getElementById('btn-logout').classList.remove('hidden');
                 updatePreview();
                 loadHubList();
+                loadMainViewsStat();
             } catch (err) {
                 sessionStorage.removeItem('lsc_auth_token');
                 document.getElementById('auth-loading').classList.add('hidden');
@@ -438,22 +496,52 @@
 
         function applyPreset(type) {
             if (type === 'ogolne') {
+                document.getElementById('hub-type').value = 'ogloszenie';
                 document.getElementById('emb-author').value = 'Zarząd LSC';
                 document.getElementById('emb-title').value = 'Ogłoszenie dla pracowników';
                 document.getElementById('emb-desc').value = 'Treść ogłoszenia od zarządu.';
                 setColor('#fbbf24');
             } else if (type === 'test') {
+                document.getElementById('hub-type').value = 'info';
                 document.getElementById('emb-author').value = 'Test na młodszego mechanika';
                 document.getElementById('emb-title').value = 'Przypomnienie o teście';
                 document.getElementById('emb-desc').value = 'Każdy @🔧・Praktykant po wyrobieniu 4h ma obowiązek podejść do testu na młodszego mechanika. Test może wyrobić każdy od rangi @🔧・Majster.';
                 setColor('#22d3ee');
             } else if (type === 'c8') {
+                document.getElementById('hub-type').value = 'wazne';
                 document.getElementById('emb-author').value = 'Code 8';
                 document.getElementById('emb-title').value = 'Zbiórka na służbie';
                 document.getElementById('emb-desc').value = 'Zbiórka wszystkich mechaników na duty w celu rozdysponowania jednostek.';
                 setColor('#f43f5e');
             }
             schedulePreview();
+        }
+
+        function cancelEdit() {
+            document.getElementById('editing-id').value = '';
+            document.getElementById('hub-type').value = 'ogloszenie';
+            document.getElementById('hub-pinned').checked = false;
+            document.getElementById('hub-expires').value = '';
+            document.getElementById('editor-heading').textContent = 'Edytor wpisu / ogłoszenia';
+            document.getElementById('btn-hub-label').textContent = 'Opublikuj na Hubie';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        function loadRowIntoEditor(id) {
+            const row = hubRowsCache.find(r => String(r.id) === String(id));
+            if (!row) return;
+            document.getElementById('editing-id').value = row.id;
+            document.getElementById('hub-type').value = row.entry_type || 'ogloszenie';
+            document.getElementById('hub-pinned').checked = Boolean(row.pinned);
+            document.getElementById('hub-expires').value = row.expires_at ? new Date(row.expires_at).toISOString().slice(0, 16) : '';
+            document.getElementById('emb-author').value = row.author || 'Zarząd LSC';
+            document.getElementById('emb-title').value = row.title || '';
+            document.getElementById('emb-desc').value = row.content || '';
+            document.getElementById('editor-heading').textContent = 'Edycja wpisu na Hubie';
+            document.getElementById('btn-hub-label').textContent = 'Zapisz zmiany na Hubie';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            schedulePreview();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function addField() { fields.push({ name: '', value: '', inline: true }); renderFields(); schedulePreview(); }
@@ -532,7 +620,7 @@
             const desc = document.getElementById('emb-desc').value.trim();
             const content = document.getElementById('msg-content').value.trim();
             if (!title && !desc && !content) {
-                showBanner('Wpisz treść ogłoszenia.', 'err');
+                showBanner('Wpisz treść ogłoszenia lub informacji.', 'err');
                 return;
             }
 
@@ -567,20 +655,32 @@
                 }
 
                 if (mode === 'supabase' || mode === 'both') {
-                    const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements`, {
-                        method: 'POST',
+                    const editingId = document.getElementById('editing-id').value;
+                    const expiresRaw = document.getElementById('hub-expires').value;
+                    const payload = {
+                        title: title || 'Wpis zarządu',
+                        content: desc || content || '',
+                        author: document.getElementById('emb-author').value.trim() || 'Zarząd LSC',
+                        entry_type: document.getElementById('hub-type').value || 'ogloszenie',
+                        pinned: document.getElementById('hub-pinned').checked,
+                        expires_at: expiresRaw ? new Date(expiresRaw).toISOString() : null
+                    };
+
+                    const targetUrl = editingId
+                        ? `${SUPABASE_URL}/rest/v1/lsc_hub_announcements?id=eq.${encodeURIComponent(editingId)}`
+                        : `${SUPABASE_URL}/rest/v1/lsc_hub_announcements`;
+
+                    const res = await fetch(targetUrl, {
+                        method: editingId ? 'PATCH' : 'POST',
                         headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Prefer': 'return=minimal' },
-                        body: JSON.stringify({
-                            title: title || 'Ogłoszenie zarządu',
-                            content: desc || content || '',
-                            author: document.getElementById('emb-author').value.trim() || 'Zarząd LSC'
-                        })
+                        body: JSON.stringify(payload)
                     });
                     if (!res.ok) throw new Error(`Błąd zapisu do Supabase (${res.status}).`);
+                    cancelEdit();
                     loadHubList();
                 }
 
-                showBanner('Wysłano ogłoszenie.', 'ok');
+                showBanner('Wysłano pomyślnie.', 'ok');
             } catch (err) {
                 showBanner(err.message, 'err');
             }
@@ -589,21 +689,34 @@
         async function loadHubList() {
             const box = document.getElementById('hub-list');
             try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements?order=created_at.desc&limit=10`, {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_hub_announcements?order=pinned.desc,created_at.desc&limit=20`, {
                     headers: { 'apikey': SUPABASE_KEY }
                 });
                 if (!res.ok) { box.innerHTML = `<p class="text-slate-400">Brak rekordów.</p>`; return; }
                 const rows = await res.json();
-                if (!rows.length) { box.innerHTML = `<p class="text-slate-400">Brak ogłoszeń.</p>`; return; }
-                box.innerHTML = rows.map(r => `
-                    <div class="bg-lsc-bg border border-lsc-line rounded-xl p-2.5 flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="font-bold text-slate-100 truncate">${esc(r.title)}</div>
-                            <div class="text-[11px] text-slate-400 truncate">${esc(r.content)}</div>
+                const now = Date.now();
+                hubRowsCache = rows.filter(r => !r.expires_at || new Date(r.expires_at).getTime() > now);
+
+                if (!hubRowsCache.length) { box.innerHTML = `<p class="text-slate-400">Brak wpisów.</p>`; return; }
+                box.innerHTML = hubRowsCache.map(r => {
+                    const t = HUB_TYPES[r.entry_type] || HUB_TYPES.ogloszenie;
+                    return `
+                        <div class="bg-lsc-bg border ${r.pinned ? 'border-amber-400/50' : 'border-lsc-line'} rounded-xl p-2.5 flex items-start justify-between gap-2">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border ${t.cls}">${t.label}</span>
+                                    ${r.pinned ? `<span class="text-[10px] font-bold text-amber-300"><i class="fa-solid fa-thumbtack"></i> PIN</span>` : ''}
+                                </div>
+                                <div class="font-bold text-slate-100 truncate">${esc(r.title)}</div>
+                                <div class="text-[11px] text-slate-400 truncate">${esc(r.content)}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <button type="button" onclick="loadRowIntoEditor('${r.id}')" title="Edytuj" class="text-cyan-400 hover:text-cyan-300 px-1.5 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+                                <button type="button" onclick="deleteHubItem('${r.id}')" title="Usuń" class="text-rose-400 hover:text-rose-300 px-1.5 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                            </div>
                         </div>
-                        <button type="button" onclick="deleteHubItem('${r.id}')" class="text-rose-400 hover:text-rose-300 px-1.5 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             } catch {
                 box.innerHTML = `<p class="text-slate-400">Błąd pobierania.</p>`;
             }
